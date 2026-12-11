@@ -52,4 +52,39 @@ PAGES = {
  '/blog/': (7947742, 5833757), '/pricing/': (3184319, 3182786), '/get-quote/': (3182786, 5831511), '/faq/': (8190832, 1181396), '/contact/': (8190832, 3182786),
  '/privacy-policy/': (6466141, None), '/terms-and-conditions/': (7433869, None), '/risk-disclosure/': (5831511, None),
 }
-HOME_BANDS = (12955791, 6466141, 1181406)    # inserted after sections 1, 4 and 7 on the home page
+
+# photo pools: ids used (in order, skipping the hero photo) for the side panels, card backgrounds and CTA of a page
+_TRADE = [5833750, 4960438, 5831666, 5833757, 5831339, 5831511]
+_FX = [12955791, 12960362, 5831511, 7947742]
+_INFRA = [6466141, 4597280, 1624895, 5092815]
+_TEAM = [1181406, 1181396, 3184356, 3184319, 3183145]
+_DATA = [3183126, 669621, 5862280, 3183145]
+_DEAL = [3182786, 8062306, 7433869, 8190832]
+_PAY = [2988232, 4968634]
+POOLS = {
+ '/': _FX + _INFRA[:1] + _TEAM[:1] + _TRADE[:2] + _PAY[:1], '/about-us/': _TEAM + _DEAL, '/forex-white-label/': _TRADE[:3] + _DATA[:1] + _DEAL[:1] + _FX[:1],
+ '/forex-grey-label/': _TRADE[:3] + _FX[:2] + _DATA[:1], '/mt-admin-license/': _INFRA + _TRADE[:2], '/forex-broker-turnkey/': _TEAM[:2] + _INFRA[:1] + _DATA[:1] + _DEAL[:1],
+ '/forex-liquidity/': _FX + _TRADE[:2] + _INFRA[:1], '/forex-crm/': _DATA + _DEAL[:2] + _PAY[:1], '/trading-platforms/': _TRADE + _INFRA[:1],
+ '/forex-company-license/': _DEAL + _PAY[:1] + _TEAM[:1], '/branding-marketing/': _TEAM[2:] + _DATA[:3], '/tools-for-brokers/': _INFRA[:1] + _DATA[:2] + _PAY[:1] + _TRADE[:2],
+ '/blog/': _TRADE[3:] + _FX[3:] + _TEAM[:1], '/pricing/': _DEAL[:2] + _DATA[:1] + _FX[:1], '/get-quote/': _DEAL + _TEAM[:1], '/faq/': _TEAM[:2] + _DEAL[:1] + _INFRA[:1],
+ '/contact/': _DEAL + _TEAM[:1], '/privacy-policy/': _INFRA, '/terms-and-conditions/': _DEAL, '/risk-disclosure/': _TRADE[:3],
+}
+# diagrams per page prefix (cycled in the visual column between photos)
+DIAGRAMS = {
+ '/': ['hub', 'flow', 'candles'], '/about-us/': ['flow'], '/forex-white-label/': ['stack', 'flow'], '/forex-grey-label/': ['stack', 'flow'],
+ '/mt-admin-license/': ['hub', 'stack'], '/forex-broker-turnkey/': ['flow', 'stack', 'hub'], '/forex-liquidity/': ['liquidity', 'candles'],
+ '/forex-crm/': ['hub', 'stack'], '/trading-platforms/': ['candles', 'hub'], '/forex-company-license/': ['flow'], '/branding-marketing/': ['stack', 'hub'],
+ '/tools-for-brokers/': ['hub', 'stack'], '/pricing/': ['stack'], '/get-quote/': ['flow'], '/blog/': ['candles'], '/faq/': ['hub'],
+}
+CHIPS = {
+ '/': ['MT4 and MT5', 'CRM and TradeRoom', 'Liquidity bridge'], '/about-us/': ['Built by brokers', 'Support team'], '/forex-white-label/': ['Your brand', 'Own configuration'],
+ '/forex-grey-label/': ['Fast start', 'Shared server'], '/mt-admin-license/': ['Manager access', 'Own server'], '/forex-broker-turnkey/': ['Tech + licence', 'Launch support'],
+ '/forex-liquidity/': ['A-book', 'B-book', 'Bridge'], '/forex-crm/': ['KYC', 'Back office', 'IB portal'], '/trading-platforms/': ['Web', 'Mobile', 'Desktop'],
+ '/forex-company-license/': ['Company setup', 'Licence options'], '/branding-marketing/': ['Brand identity', 'Website'], '/tools-for-brokers/': ['Plugins', 'Reports', 'Risk'],
+}
+def prefix_get(table, path, default=None):
+    best = None
+    for k in table:
+        if path == k or (k != '/' and path.startswith(k)): 
+            if best is None or len(k) > len(best): best = k
+    return table[best] if best else default

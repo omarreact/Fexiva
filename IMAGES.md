@@ -1,7 +1,7 @@
 # Photo credits
 
 Stock photos are from Pexels (https://www.pexels.com), free to use under the Pexels licence, converted to WebP by `tools/photos.py`.
-Each file is named `p<Pexels photo id>-hero|band.webp`; the photo page is https://www.pexels.com/photo/<id>/.
+Files are named `p<Pexels photo id>-hero|side|card|bg.webp`; the photo page is https://www.pexels.com/photo/<id>/.
 
 - 669621: Hand pointing at business charts on a desk beside a laptop
 - 1181396: Business team discussing a project in a conference room
@@ -16,6 +16,7 @@ Each file is named `p<Pexels photo id>-hero|band.webp`; the photo page is https:
 - 4597280: Row of server cabinets in a secure data centre
 - 4960438: Trading platform with order panel, balances and price chart
 - 4968634: Card payment being made at a point-of-sale terminal
+- 5092815: Workstation beside server racks in a data centre
 - 5831339: Trader pointing at a price chart on a trading monitor
 - 5831511: Candlestick chart with trend lines on a trading screen
 - 5831666: Trading chart open on a laptop at a desk

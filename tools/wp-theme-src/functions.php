@@ -25,6 +25,10 @@ function gl_fix( $s ) {
 	return str_replace( array( '@@HOME@@/', '@@THEME@@' ), array( home_url( '/' ), get_template_directory_uri() ), (string) $s );
 }
 
+add_filter( 'safe_style_css', function ( $p ) {
+	return array_merge( $p, array( 'animation-delay', 'offset-path', 'transform-origin' ) );
+} );
+
 function gl_allowed_html() {
 	static $a = null;
 	if ( null !== $a ) { return $a; }
@@ -32,8 +36,9 @@ function gl_allowed_html() {
 	$g = array( 'class' => true, 'id' => true, 'style' => true, 'role' => true, 'data-*' => true, 'aria-*' => true, 'aria-hidden' => true, 'aria-label' => true, 'aria-current' => true, 'aria-expanded' => true, 'aria-controls' => true, 'hidden' => true, 'title' => true );
 	$svg = array( 'viewbox' => true, 'xmlns' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true, 'stroke-linecap' => true, 'stroke-linejoin' => true,
 		'd' => true, 'cx' => true, 'cy' => true, 'r' => true, 'rx' => true, 'ry' => true, 'x' => true, 'y' => true, 'x1' => true, 'x2' => true, 'y1' => true, 'y2' => true,
-		'width' => true, 'height' => true, 'points' => true, 'transform' => true, 'opacity' => true, 'fill-rule' => true, 'clip-rule' => true, 'focusable' => true );
-	foreach ( array( 'svg', 'path', 'g', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse', 'defs', 'title' ) as $t ) {
+		'width' => true, 'height' => true, 'points' => true, 'transform' => true, 'opacity' => true, 'fill-rule' => true, 'clip-rule' => true, 'focusable' => true,
+		'text-anchor' => true, 'stroke-opacity' => true, 'fill-opacity' => true, 'offset' => true, 'stop-color' => true, 'stop-opacity' => true, 'x1' => true, 'gradientunits' => true, 'preserveaspectratio' => true );
+	foreach ( array( 'svg', 'path', 'g', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse', 'defs', 'title', 'text', 'tspan', 'lineargradient', 'radialgradient', 'stop' ) as $t ) {
 		$a[ $t ] = array_merge( isset( $a[ $t ] ) ? $a[ $t ] : array(), $g, $svg );
 	}
 	$a['select']   = array_merge( $g, array( 'name' => true, 'required' => true, 'autocomplete' => true ) );

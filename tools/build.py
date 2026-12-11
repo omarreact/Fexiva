@@ -9,7 +9,7 @@ Output : site/  - 58 pages at the URLs from the content file (dir/index.html, re
 The site is generated, never hand-edited: change the content file or this script and rebuild.
 """
 import html as H, json, os, re, shutil, sys
-import photomap
+import photomap, diagrams
 from content_model import load
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -215,13 +215,61 @@ def section_head(h2, n, center=False):
     return ('<div class="section-header%s"><div class="section-eyebrow" %s><div class="section-eyebrow-dot"></div><div class="section-eyebrow-text">%02d</div></div>'
             '<h2 class="heading-style-2" section-title="">%s</h2></div>') % (' is-center' if center else '', reveal(0), n, h2)
 
-def render_section(sec, idx, bg):
+
+MARQUEE = ['MT4', 'MT5', 'Admin license', 'Fx CRM', 'TradeRoom', 'IB portal', 'KYC', 'Payments', 'Liquidity bridge', 'A-book and B-book', 'Prime of prime', 'Company licence', 'Brand identity', 'Website design']
+
+def ph(frm, pid, kind): return asset(frm, 'images/photos/p%d-%s.webp' % (pid, kind))
+
+class Vis:
+    """hands out photos and diagrams for the side column of a page's sections"""
+    def __init__(self, path):
+        self.path = path; self.n = 0; self.uid = 0
+        hero = (photomap.PAGES.get(path) or (None, None))[0]
+        pool = photomap.prefix_get(photomap.POOLS, path, [])
+        self.photos = [x for x in pool if x != hero] or [x for x in pool]
+        # rotate by a per-page offset so sibling pages differ
+        off = (sum(ord(c) for c in path)) % max(1, len(self.photos)) if self.photos else 0
+        self.photos = self.photos[off:] + self.photos[:off]
+        self.dias = photomap.prefix_get(photomap.DIAGRAMS, path, [])
+        self.pi = 0; self.di = 0
+    def next(self):
+        """-> (html, side) for the next section, or (None, None)"""
+        if not self.photos and not self.dias: return None, None
+        use_dia = self.dias and (self.n % 2 == 1 or not self.photos)
+        side = ['l', 'r', 'r', 'l'][self.n % 4]
+        self.n += 1; self.uid += 1
+        if use_dia:
+            kind = self.dias[self.di % len(self.dias)]; self.di += 1
+            return '<figure class="gl-vis gl-vis-dia" aria-hidden="false">%s</figure>' % diagrams.make(kind, 'u%d' % self.uid), side
+        pid = self.photos[self.pi % len(self.photos)]; self.pi += 1
+        return ('<figure class="gl-vis gl-vis-photo"><img src="%s" width="800" height="1000" alt="%s" loading="lazy" decoding="async"/>'
+                '<span class="gl-badge"><img src="%s" width="20" height="22" alt="" loading="lazy"/>GreyLabelForexNet</span></figure>') % (
+                    ph(self.path, pid, 'side'), esc(photomap.ALT[pid]), asset(self.path, 'brand/logo-mark.svg')), side
+    def bg(self):
+        if not self.photos: return None
+        pid = self.photos[(self.pi + 1) % len(self.photos)]; self.pi += 1
+        return pid
+
+def marquee():
+    items = ''.join('<span>%s</span>' % esc(t) for t in MARQUEE)
+    return '<div class="gl-marquee" aria-hidden="true"><div class="gl-marquee-track">%s%s</div></div>' % (items, items)
+
+def chips(path):
+    cs = photomap.prefix_get(photomap.CHIPS, path, [])
+    return ''.join('<span class="gl-hchip c%d">%s</span>' % (i + 1, esc(c)) for i, c in enumerate(cs[:3]))
+
+def render_section(sec, idx, bg, vis=None, vside='l', bgpid=None, frm='/'):
     kind = classify(sec)
     h3s = [b for b in sec['blocks'] if b['t'] == 'h3']
     lead = [b for b in sec['blocks'] if b['t'] != 'h3' and sec['blocks'].index(b) < (sec['blocks'].index(h3s[0]) if h3s else 0)]
     rest = [b for b in sec['blocks'] if b not in lead and b['t'] != 'h3']
     cls = 'gl-sec ' + ('gl-bg-a' if bg == 0 else 'gl-bg-b')
-    if kind == 'prose' and sum(len(x.get('text', '')) for x in sec['blocks']) < 520 and all(x['t'] == 'p' for x in sec['blocks']): cls += ' gl-short'
+    short = kind == 'prose' and sum(len(x.get('text', '')) for x in sec['blocks']) < 520 and all(x['t'] == 'p' for x in sec['blocks'])
+    if short: cls += ' gl-short'
+    sty = ''
+    if short and bgpid:
+        cls += ' gl-photo-bg'; sty = ' style="background-image:url(%s)"' % ph(frm, bgpid, 'bg'); vis = None
+    split = ('<div class="gl-split is-%s">%%s<div class="gl-split-main">%%s</div></div>' % vside) if vis else None
     if kind == 'cards':
         cards = ''.join(
             '<div class="feature-card" %s><div class="feature-card-icon">%s</div><div class="feature-card-text"><h3 class="feature-card-title">%s</h3>'
@@ -229,36 +277,48 @@ def render_section(sec, idx, bg):
                 reveal(i), icon(idx + i), b['text'], ' '.join(x['html'] for x in b['body'])) for i, b in enumerate(h3s))
         cols = {2: 'is-2', 4: 'is-4'}.get(len(h3s), '')
         trailing = prose_html(rest)
-        return ('<section class="%s"><div class="w-layout-blockcontainer container-main w-container">%s%s<div class="feature-card-grid gl-card-grid %s">%s</div>%s</div></section>' % (
-            cls, section_head(sec['h2'], idx + 1, True), ('<div class="gl-lead">%s</div>' % prose_html(lead)) if lead else '', cols, cards,
-            ('<div class="gl-after">%s</div>' % trailing) if trailing else ''))
+        grid = '<div class="feature-card-grid gl-card-grid %s">%s</div>' % ('is-split' if vis else cols, cards)
+        head = section_head(sec['h2'], idx + 1, not vis) + (('<div class="gl-lead">%s</div>' % prose_html(lead)) if lead else '')
+        after = ('<div class="gl-after">%s</div>' % trailing) if trailing else ''
+        if vis: return '<section class="%s"%s><div class="w-layout-blockcontainer container-main w-container">%s</div></section>' % (cls, sty, split % (vis, head + grid + after))
+        return '<section class="%s"%s><div class="w-layout-blockcontainer container-main w-container">%s%s</div></section>' % (cls, sty, head, grid + after)
     if kind == 'faq':
         items = ''.join(
             '<div class="faq-item" data-wf-variant-state="base" %s><div class="faq-content"><div class="faq-question">%s</div><div class="faq-answer"><div class="faq-answer-text">%s</div></div></div>'
             '<div class="faq-icon"><div class="faq-plus"><div class="faq-plus-bar"></div><div class="faq-plus-bar is-vertical"></div></div></div></div>' % (
                 reveal(i), b['text'], ''.join('<p>%s</p>' % x['html'] if x['t'] == 'p' else x.get('html', '') for x in b['body'])) for i, b in enumerate(h3s))
-        return ('<section class="%s gl-faq"><div class="w-layout-blockcontainer container-main w-container">%s%s<div class="faq-list gl-faq-list">%s</div>%s</div></section>' % (
-            cls, section_head(sec['h2'], idx + 1), ('<div class="gl-lead">%s</div>' % prose_html(lead)) if lead else '', items,
-            ('<div class="gl-after">%s</div>' % prose_html(rest)) if rest else ''))
+        head = section_head(sec['h2'], idx + 1) + (('<div class="gl-lead">%s</div>' % prose_html(lead)) if lead else '')
+        body = '<div class="faq-list gl-faq-list">%s</div>%s' % (items, ('<div class="gl-after">%s</div>' % prose_html(rest)) if rest else '')
+        inner = split % (vis, head + body) if vis else head + body
+        return '<section class="%s gl-faq"%s><div class="w-layout-blockcontainer container-main w-container">%s</div></section>' % (cls, sty, inner)
     # prose (two columns: heading left, body right)
     body = prose_html(sec['blocks'])
-    return ('<section class="%s"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-prose-grid">'
+    if vis:
+        return ('<section class="%s"%s><div class="w-layout-blockcontainer container-main w-container">%s</div></section>' % (
+            cls, sty, split % (vis, section_head(sec['h2'], idx + 1) + '<div class="gl-prose-body" %s>%s</div>' % (reveal(1), body))))
+    return ('<section class="%s"%s><div class="w-layout-blockcontainer container-main w-container"><div class="gl-prose-grid">'
             '<div class="gl-prose-head">%s</div><div class="gl-prose-body" %s>%s</div></div></div></section>' % (
-                cls, section_head(sec['h2'], idx + 1), reveal(1), body))
+                cls, sty, section_head(sec['h2'], idx + 1), reveal(1), body))
 
-def cta(frm, title, text, label='Get a free quote', to='/get-quote/', alt=True):
-    return ('<section class="section_cta"><div class="section-gap bottom-gap"><div class="w-layout-blockcontainer container-main w-container"><div class="cta-card gl-cta-card"><div class="cta-content">'
+def cta(frm, title, text, label='Get a free quote', to='/get-quote/', alt=True, pid=None):
+    pic = ('<div class="gl-cta-photo" style="background-image:url(%s)"></div>' % ph(frm, pid, 'bg')) if pid else ''
+    return ('<section class="section_cta"><div class="section-gap bottom-gap"><div class="w-layout-blockcontainer container-main w-container"><div class="cta-card gl-cta-card">' + pic + '<div class="cta-content">'
             '<div class="cta-text-block"><div class="cta-ttitle-block"><h2 class="heading-style-2" section-title="">%s</h2></div>'
             '<div class="cta-summary-block"><p class="text-size-regular text-color-white" reveal-anim-2="">%s</p></div></div>'
             '<div class="cta-button-block gl-cta-buttons" reveal-anim-2=""><a class="primary-button" href="%s">%s</a>%s</div></div></div></div></div></section>') % (
         title, text, href(frm, to), label,
         ('<a class="secondary-button" href="%s">Talk to our team</a>' % href(frm, '/contact/')) if alt else '')
 
+def thumb(frm, q):
+    hid = (photomap.PAGES.get(q) or (None, None))[0]
+    if not hid: return ''
+    return '<div class="gl-link-thumb"><img src="%s" width="560" height="340" alt="" loading="lazy" decoding="async"/></div>' % ph(frm, hid, 'card')
+
 def link_cards(frm, title, eyebrow, paths, by, desc_of):
     cards = ''.join(
-        '<a class="feature-card gl-link-card" href="%s" %s><div class="feature-card-icon">%s</div><div class="feature-card-text"><h3 class="feature-card-title">%s</h3>'
+        '<a class="feature-card gl-link-card" href="%s" %s>%s<div class="feature-card-icon">%s</div><div class="feature-card-text"><h3 class="feature-card-title">%s</h3>'
         '<p class="feature-card-desc">%s</p></div><div class="feature-card-overlay"></div></a>' % (
-            href(frm, q), reveal(i), icon(i + 2), esc(by[q]['name']), esc(desc_of(by[q]))) for i, q in enumerate(paths))
+            href(frm, q), reveal(i), thumb(frm, q), icon(i + 2), esc(by[q]['name']), esc(desc_of(by[q]))) for i, q in enumerate(paths))
     return ('<section class="gl-sec gl-bg-b gl-related"><div class="w-layout-blockcontainer container-main w-container"><div class="section-header is-center">'
             '<div class="section-eyebrow" reveal-anim-1=""><div class="section-eyebrow-dot"></div><div class="section-eyebrow-text">%s</div></div>'
             '<h2 class="heading-style-2" section-title="">%s</h2></div><div class="feature-card-grid gl-card-grid">%s</div></div></section>') % (eyebrow, title, cards)
@@ -317,11 +377,6 @@ def hero_page(p, by):
 
 def path_of(p): return p['path']
 
-def band(path, pid):
-    return ('<section class="gl-photo-band"><div class="w-layout-blockcontainer container-main w-container"><figure class="gl-band">'
-            '<img src="%s" width="1800" height="700" alt="%s" loading="lazy" decoding="async"/></figure></div></section>'
-            % (asset(path, 'images/photos/p%d-band.webp' % pid), esc(photomap.ALT[pid])))
-
 def hero_home(p):
     t = _tpl('index.html')
     s = re.search(r'<section class="section_hero">.*?</section>', t, re.S).group(0)
@@ -365,17 +420,24 @@ def build_page(p, pages, by):
         parts.append('<section class="gl-sec gl-bg-a gl-intro"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-intro-body">%s</div></div></section>' % prose_html(intro_rest))
     faq_ld = []
     n = 0
+    vis = Vis(path)
     for i, sec in enumerate(secs):
         if path == '/sitemap/' and any(b['t'] == 'ul' for b in sec['blocks']):
             continue
         if path == '/sitemap/' and not any(b['t'] == 'ul' for b in sec['blocks']) and sec['h2'].startswith("Can't"):
             parts.append(sitemap_tree(path, pages, by))
-        parts.append(render_section(sec, n, n % 2 if intro_rest or True else 0))
+        kind = classify(sec)
+        vtml = vside = bgpid = None
+        if not p.get('nf') and not legal and path not in ('/sitemap/', '/get-quote/', '/contact/'):
+            short = kind == 'prose' and sum(len(x.get('text', '')) for x in sec['blocks']) < 520 and all(x['t'] == 'p' for x in sec['blocks'])
+            if short:
+                if n % 3 == 2: bgpid = vis.bg()
+            elif n % 2 == 0 or kind != 'cards' or True:
+                vtml, vside = vis.next()
+        parts.append(render_section(sec, n, n % 2, vtml, vside or 'l', bgpid, path))
         n += 1
-        if path == '/':
-            if n in (1, 4, 7) and not p.get('nf'): parts.append(band(path, photomap.HOME_BANDS[(1, 4, 7).index(n)]))
-        elif n == 1 and (photomap.PAGES.get(path) or (0, None))[1] and not p.get('nf'):
-            parts.append(band(path, photomap.PAGES[path][1]))
+        if n in (2, 5) and path == '/' : parts.append(marquee())
+        elif n == 2 and p['kind'] == 'Main' and path != '/': parts.append(marquee())
         if classify(sec) == 'faq':
             for b in [x for x in sec['blocks'] if x['t'] == 'h3']:
                 faq_ld.append({'@type': 'Question', 'name': plain(b['text']),
@@ -394,9 +456,9 @@ def build_page(p, pages, by):
         if sibs: parts.append(link_cards(path, 'Keep exploring', 'Related pages', sibs[:6], by, short_desc))
     if not legal:
         if final_cta:
-            parts.append(cta(path, final_cta['h2'], ' '.join(b['html'] for b in final_cta['blocks'])))
+            parts.append(cta(path, final_cta['h2'], ' '.join(b['html'] for b in final_cta['blocks']), pid=vis.bg()))
         else:
-            parts.append(cta(path, 'Ready to launch your brokerage?', 'Tell us your markets, timeline and budget and we will show you the setup that fits.'))
+            parts.append(cta(path, 'Ready to launch your brokerage?', 'Tell us your markets, timeline and budget and we will show you the setup that fits.', pid=vis.bg()))
     if faq_ld:
         extra.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': faq_ld[:40]})
     tail = TAIL_HOME if path == '/' else TAIL_INNER

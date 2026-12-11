@@ -1,0 +1,524 @@
+[
+ {
+  "num": 1,
+  "path": "/",
+  "title": "Home",
+  "slug": "home",
+  "parent": "",
+  "file": "01-home.html",
+  "order": 1
+ },
+ {
+  "num": 2,
+  "path": "/about-us/",
+  "title": "About Us",
+  "slug": "about-us",
+  "parent": "",
+  "file": "02-about-us.html",
+  "order": 2
+ },
+ {
+  "num": 3,
+  "path": "/about-us/why-choose-us/",
+  "title": "Why Choose Us",
+  "slug": "why-choose-us",
+  "parent": "/about-us/",
+  "file": "03-about-us-why-choose-us.html",
+  "order": 3
+ },
+ {
+  "num": 4,
+  "path": "/about-us/testimonials/",
+  "title": "Client Testimonials",
+  "slug": "testimonials",
+  "parent": "/about-us/",
+  "file": "04-about-us-testimonials.html",
+  "order": 4
+ },
+ {
+  "num": 5,
+  "path": "/forex-white-label/",
+  "title": "Forex White Label",
+  "slug": "forex-white-label",
+  "parent": "",
+  "file": "05-forex-white-label.html",
+  "order": 5
+ },
+ {
+  "num": 6,
+  "path": "/forex-white-label/mt4-white-label/",
+  "title": "MT4 White Label",
+  "slug": "mt4-white-label",
+  "parent": "/forex-white-label/",
+  "file": "06-forex-white-label-mt4-white-label.html",
+  "order": 6
+ },
+ {
+  "num": 7,
+  "path": "/forex-white-label/mt5-white-label/",
+  "title": "MT5 White Label",
+  "slug": "mt5-white-label",
+  "parent": "/forex-white-label/",
+  "file": "07-forex-white-label-mt5-white-label.html",
+  "order": 7
+ },
+ {
+  "num": 8,
+  "path": "/forex-white-label/pricing/",
+  "title": "White Label Pricing",
+  "slug": "pricing",
+  "parent": "/forex-white-label/",
+  "file": "08-forex-white-label-pricing.html",
+  "order": 8
+ },
+ {
+  "num": 9,
+  "path": "/forex-white-label/vs-grey-label/",
+  "title": "White Label vs Grey Label",
+  "slug": "vs-grey-label",
+  "parent": "/forex-white-label/",
+  "file": "09-forex-white-label-vs-grey-label.html",
+  "order": 9
+ },
+ {
+  "num": 10,
+  "path": "/forex-grey-label/",
+  "title": "Forex Grey Label",
+  "slug": "forex-grey-label",
+  "parent": "",
+  "file": "10-forex-grey-label.html",
+  "order": 10
+ },
+ {
+  "num": 11,
+  "path": "/forex-grey-label/mt4-grey-label/",
+  "title": "MT4 Grey Label",
+  "slug": "mt4-grey-label",
+  "parent": "/forex-grey-label/",
+  "file": "11-forex-grey-label-mt4-grey-label.html",
+  "order": 11
+ },
+ {
+  "num": 12,
+  "path": "/forex-grey-label/mt5-grey-label/",
+  "title": "MT5 Grey Label",
+  "slug": "mt5-grey-label",
+  "parent": "/forex-grey-label/",
+  "file": "12-forex-grey-label-mt5-grey-label.html",
+  "order": 12
+ },
+ {
+  "num": 13,
+  "path": "/forex-grey-label/pricing/",
+  "title": "Grey Label Pricing",
+  "slug": "pricing",
+  "parent": "/forex-grey-label/",
+  "file": "13-forex-grey-label-pricing.html",
+  "order": 13
+ },
+ {
+  "num": 14,
+  "path": "/forex-grey-label/upgrade-to-admin/",
+  "title": "Upgrade Grey Label to Admin License",
+  "slug": "upgrade-to-admin",
+  "parent": "/forex-grey-label/",
+  "file": "14-forex-grey-label-upgrade-to-admin.html",
+  "order": 14
+ },
+ {
+  "num": 15,
+  "path": "/mt-admin-license/",
+  "title": "MT4 / MT5 Admin License",
+  "slug": "mt-admin-license",
+  "parent": "",
+  "file": "15-mt-admin-license.html",
+  "order": 15
+ },
+ {
+  "num": 16,
+  "path": "/mt-admin-license/mt4-admin/",
+  "title": "MT4 Admin License",
+  "slug": "mt4-admin",
+  "parent": "/mt-admin-license/",
+  "file": "16-mt-admin-license-mt4-admin.html",
+  "order": 16
+ },
+ {
+  "num": 17,
+  "path": "/mt-admin-license/mt5-admin/",
+  "title": "MT5 Admin License",
+  "slug": "mt5-admin",
+  "parent": "/mt-admin-license/",
+  "file": "17-mt-admin-license-mt5-admin.html",
+  "order": 17
+ },
+ {
+  "num": 18,
+  "path": "/forex-broker-turnkey/",
+  "title": "Forex Broker Turnkey",
+  "slug": "forex-broker-turnkey",
+  "parent": "",
+  "file": "18-forex-broker-turnkey.html",
+  "order": 18
+ },
+ {
+  "num": 19,
+  "path": "/forex-broker-turnkey/packages/",
+  "title": "Turnkey Packages",
+  "slug": "packages",
+  "parent": "/forex-broker-turnkey/",
+  "file": "19-forex-broker-turnkey-packages.html",
+  "order": 19
+ },
+ {
+  "num": 20,
+  "path": "/forex-broker-turnkey/how-it-works/",
+  "title": "Launch in 2 Days (Process)",
+  "slug": "how-it-works",
+  "parent": "/forex-broker-turnkey/",
+  "file": "20-forex-broker-turnkey-how-it-works.html",
+  "order": 20
+ },
+ {
+  "num": 21,
+  "path": "/forex-liquidity/",
+  "title": "Forex Liquidity",
+  "slug": "forex-liquidity",
+  "parent": "",
+  "file": "21-forex-liquidity.html",
+  "order": 21
+ },
+ {
+  "num": 22,
+  "path": "/forex-liquidity/a-book-b-book/",
+  "title": "A-Book / B-Book / Hybrid",
+  "slug": "a-book-b-book",
+  "parent": "/forex-liquidity/",
+  "file": "22-forex-liquidity-a-book-b-book.html",
+  "order": 22
+ },
+ {
+  "num": 23,
+  "path": "/forex-liquidity/liquidity-bridge/",
+  "title": "Liquidity Bridge",
+  "slug": "liquidity-bridge",
+  "parent": "/forex-liquidity/",
+  "file": "23-forex-liquidity-liquidity-bridge.html",
+  "order": 23
+ },
+ {
+  "num": 24,
+  "path": "/forex-liquidity/prime-of-prime/",
+  "title": "Prime of Prime (PoP)",
+  "slug": "prime-of-prime",
+  "parent": "/forex-liquidity/",
+  "file": "24-forex-liquidity-prime-of-prime.html",
+  "order": 24
+ },
+ {
+  "num": 25,
+  "path": "/forex-crm/",
+  "title": "Fx CRM | TradeRoom",
+  "slug": "forex-crm",
+  "parent": "",
+  "file": "25-forex-crm.html",
+  "order": 25
+ },
+ {
+  "num": 26,
+  "path": "/forex-crm/traders-room/",
+  "title": "Trader's Room (Client Portal)",
+  "slug": "traders-room",
+  "parent": "/forex-crm/",
+  "file": "26-forex-crm-traders-room.html",
+  "order": 26
+ },
+ {
+  "num": 27,
+  "path": "/forex-crm/ib-portal/",
+  "title": "IB / Affiliate Portal",
+  "slug": "ib-portal",
+  "parent": "/forex-crm/",
+  "file": "27-forex-crm-ib-portal.html",
+  "order": 27
+ },
+ {
+  "num": 28,
+  "path": "/forex-crm/back-office/",
+  "title": "Back Office & Admin Panel",
+  "slug": "back-office",
+  "parent": "/forex-crm/",
+  "file": "28-forex-crm-back-office.html",
+  "order": 28
+ },
+ {
+  "num": 29,
+  "path": "/forex-crm/kyc/",
+  "title": "KYC & Compliance Module",
+  "slug": "kyc",
+  "parent": "/forex-crm/",
+  "file": "29-forex-crm-kyc.html",
+  "order": 29
+ },
+ {
+  "num": 30,
+  "path": "/forex-crm/payments-automation/",
+  "title": "Deposit / Withdrawal Automation",
+  "slug": "payments-automation",
+  "parent": "/forex-crm/",
+  "file": "30-forex-crm-payments-automation.html",
+  "order": 30
+ },
+ {
+  "num": 31,
+  "path": "/trading-platforms/",
+  "title": "Trading Platforms (Main Room)",
+  "slug": "trading-platforms",
+  "parent": "",
+  "file": "31-trading-platforms.html",
+  "order": 31
+ },
+ {
+  "num": 32,
+  "path": "/trading-platforms/web-trader/",
+  "title": "Web Trader",
+  "slug": "web-trader",
+  "parent": "/trading-platforms/",
+  "file": "32-trading-platforms-web-trader.html",
+  "order": 32
+ },
+ {
+  "num": 33,
+  "path": "/trading-platforms/mobile-app/",
+  "title": "Mobile Trading App (iOS / Android)",
+  "slug": "mobile-app",
+  "parent": "/trading-platforms/",
+  "file": "33-trading-platforms-mobile-app.html",
+  "order": 33
+ },
+ {
+  "num": 34,
+  "path": "/trading-platforms/desktop/",
+  "title": "Desktop Platform",
+  "slug": "desktop",
+  "parent": "/trading-platforms/",
+  "file": "34-trading-platforms-desktop.html",
+  "order": 34
+ },
+ {
+  "num": 35,
+  "path": "/forex-company-license/",
+  "title": "Fx Company & License",
+  "slug": "forex-company-license",
+  "parent": "",
+  "file": "35-forex-company-license.html",
+  "order": 35
+ },
+ {
+  "num": 36,
+  "path": "/forex-company-license/company-formation/",
+  "title": "Offshore Company Formation",
+  "slug": "company-formation",
+  "parent": "/forex-company-license/",
+  "file": "36-forex-company-license-company-formation.html",
+  "order": 36
+ },
+ {
+  "num": 37,
+  "path": "/forex-company-license/license-options/",
+  "title": "Forex License Options",
+  "slug": "license-options",
+  "parent": "/forex-company-license/",
+  "file": "37-forex-company-license-license-options.html",
+  "order": 37
+ },
+ {
+  "num": 38,
+  "path": "/forex-company-license/bank-merchant-account/",
+  "title": "Bank & Merchant Account Support",
+  "slug": "bank-merchant-account",
+  "parent": "/forex-company-license/",
+  "file": "38-forex-company-license-bank-merchant-account.html",
+  "order": 38
+ },
+ {
+  "num": 39,
+  "path": "/branding-marketing/",
+  "title": "Branding & Marketing",
+  "slug": "branding-marketing",
+  "parent": "",
+  "file": "39-branding-marketing.html",
+  "order": 39
+ },
+ {
+  "num": 40,
+  "path": "/branding-marketing/website-design/",
+  "title": "Forex Website Design",
+  "slug": "website-design",
+  "parent": "/branding-marketing/",
+  "file": "40-branding-marketing-website-design.html",
+  "order": 40
+ },
+ {
+  "num": 41,
+  "path": "/branding-marketing/brand-identity/",
+  "title": "Logo & Brand Identity",
+  "slug": "brand-identity",
+  "parent": "/branding-marketing/",
+  "file": "41-branding-marketing-brand-identity.html",
+  "order": 41
+ },
+ {
+  "num": 42,
+  "path": "/branding-marketing/forex-marketing/",
+  "title": "Forex SEO & Marketing",
+  "slug": "forex-marketing",
+  "parent": "/branding-marketing/",
+  "file": "42-branding-marketing-forex-marketing.html",
+  "order": 42
+ },
+ {
+  "num": 43,
+  "path": "/branding-marketing/ib-marketing/",
+  "title": "IB & Affiliate Marketing",
+  "slug": "ib-marketing",
+  "parent": "/branding-marketing/",
+  "file": "43-branding-marketing-ib-marketing.html",
+  "order": 43
+ },
+ {
+  "num": 44,
+  "path": "/tools-for-brokers/",
+  "title": "Tools for Brokers",
+  "slug": "tools-for-brokers",
+  "parent": "",
+  "file": "44-tools-for-brokers.html",
+  "order": 44
+ },
+ {
+  "num": 45,
+  "path": "/tools-for-brokers/mt-plugins/",
+  "title": "MT4 / MT5 Plugins",
+  "slug": "mt-plugins",
+  "parent": "/tools-for-brokers/",
+  "file": "45-tools-for-brokers-mt-plugins.html",
+  "order": 45
+ },
+ {
+  "num": 46,
+  "path": "/tools-for-brokers/risk-management/",
+  "title": "Risk Management Tools",
+  "slug": "risk-management",
+  "parent": "/tools-for-brokers/",
+  "file": "46-tools-for-brokers-risk-management.html",
+  "order": 46
+ },
+ {
+  "num": 47,
+  "path": "/tools-for-brokers/payment-gateways/",
+  "title": "Payment Gateways (PSPs)",
+  "slug": "payment-gateways",
+  "parent": "/tools-for-brokers/",
+  "file": "47-tools-for-brokers-payment-gateways.html",
+  "order": 47
+ },
+ {
+  "num": 48,
+  "path": "/tools-for-brokers/reports/",
+  "title": "Reports & Analytics",
+  "slug": "reports",
+  "parent": "/tools-for-brokers/",
+  "file": "48-tools-for-brokers-reports.html",
+  "order": 48
+ },
+ {
+  "num": 49,
+  "path": "/tools-for-brokers/copy-trading/",
+  "title": "Copy Trading / PAMM / MAM",
+  "slug": "copy-trading",
+  "parent": "/tools-for-brokers/",
+  "file": "49-tools-for-brokers-copy-trading.html",
+  "order": 49
+ },
+ {
+  "num": 50,
+  "path": "/blog/",
+  "title": "Blogs & News (index)",
+  "slug": "blog",
+  "parent": "",
+  "file": "50-blog.html",
+  "order": 50
+ },
+ {
+  "num": 51,
+  "path": "/pricing/",
+  "title": "Pricing / Packages",
+  "slug": "pricing",
+  "parent": "",
+  "file": "51-pricing.html",
+  "order": 51
+ },
+ {
+  "num": 52,
+  "path": "/get-quote/",
+  "title": "Get a Quote",
+  "slug": "get-quote",
+  "parent": "",
+  "file": "52-get-quote.html",
+  "order": 52
+ },
+ {
+  "num": 53,
+  "path": "/faq/",
+  "title": "FAQ",
+  "slug": "faq",
+  "parent": "",
+  "file": "53-faq.html",
+  "order": 53
+ },
+ {
+  "num": 54,
+  "path": "/contact/",
+  "title": "Contact",
+  "slug": "contact",
+  "parent": "",
+  "file": "54-contact.html",
+  "order": 54
+ },
+ {
+  "num": 55,
+  "path": "/privacy-policy/",
+  "title": "Privacy Policy",
+  "slug": "privacy-policy",
+  "parent": "",
+  "file": "55-privacy-policy.html",
+  "order": 55
+ },
+ {
+  "num": 56,
+  "path": "/terms-and-conditions/",
+  "title": "Terms & Conditions",
+  "slug": "terms-and-conditions",
+  "parent": "",
+  "file": "56-terms-and-conditions.html",
+  "order": 56
+ },
+ {
+  "num": 57,
+  "path": "/risk-disclosure/",
+  "title": "Risk Disclosure",
+  "slug": "risk-disclosure",
+  "parent": "",
+  "file": "57-risk-disclosure.html",
+  "order": 57
+ },
+ {
+  "num": 58,
+  "path": "/sitemap/",
+  "title": "Sitemap (HTML)",
+  "slug": "sitemap",
+  "parent": "",
+  "file": "58-sitemap.html",
+  "order": 58
+ }
+]
