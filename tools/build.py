@@ -9,6 +9,7 @@ Output : site/  - 58 pages at the URLs from the content file (dir/index.html, re
 The site is generated, never hand-edited: change the content file or this script and rebuild.
 """
 import html as H, json, os, re, shutil, sys
+import photomap
 from content_model import load
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -303,11 +304,23 @@ def hero_page(p, by):
     lede = ''
     for it in p['intro']:
         if it['t'] == 'p': lede = it['html']; break
-    return ('<section class="section_utility-hero"><div class="hero-glow"></div><div class="w-layout-blockcontainer container-main w-container"><div class="gl-hero-inner">'
+    hero_id = (photomap.PAGES.get(path_of(p)) or (None, None))[0]
+    photo = ''
+    if hero_id:
+        photo = ('<figure class="gl-hero-photo"><img src="%s" width="1000" height="750" alt="%s" fetchpriority="high" decoding="async"/></figure>'
+                 % (asset(p['path'], 'images/photos/p%d-hero.webp' % hero_id), esc(photomap.ALT[hero_id])))
+    return ('<section class="section_utility-hero"><div class="hero-glow"></div><div class="w-layout-blockcontainer container-main w-container"><div class="gl-hero-grid%s"><div class="gl-hero-inner">'
             '<nav class="gl-crumbs" aria-label="Breadcrumb" page-load-1="">%s<span aria-current="page">%s</span></nav>'
             '<h1 class="heading-style-1 is-page-hero" hero-title="">%s</h1><p class="text-size-large text-color-white is-hero-text" page-load-2="">%s</p>'
             '<div class="gl-hero-buttons" page-load-3=""><a class="primary-button" href="%s">Get a free quote</a><a class="secondary-button" href="%s">Talk to our team</a></div>'
-            '</div></div></section>') % (bc, esc(p['name']), p['h1'], lede, href(p['path'], '/get-quote/'), href(p['path'], '/contact/'))
+            '</div>%s</div></div></section>') % (' has-photo' if photo else '', bc, esc(p['name']), p['h1'], lede, href(p['path'], '/get-quote/'), href(p['path'], '/contact/'), photo)
+
+def path_of(p): return p['path']
+
+def band(path, pid):
+    return ('<section class="gl-photo-band"><div class="w-layout-blockcontainer container-main w-container"><figure class="gl-band">'
+            '<img src="%s" width="1800" height="700" alt="%s" loading="lazy" decoding="async"/></figure></div></section>'
+            % (asset(path, 'images/photos/p%d-band.webp' % pid), esc(photomap.ALT[pid])))
 
 def hero_home(p):
     t = _tpl('index.html')
@@ -359,6 +372,10 @@ def build_page(p, pages, by):
             parts.append(sitemap_tree(path, pages, by))
         parts.append(render_section(sec, n, n % 2 if intro_rest or True else 0))
         n += 1
+        if path == '/':
+            if n in (1, 4, 7) and not p.get('nf'): parts.append(band(path, photomap.HOME_BANDS[(1, 4, 7).index(n)]))
+        elif n == 1 and (photomap.PAGES.get(path) or (0, None))[1] and not p.get('nf'):
+            parts.append(band(path, photomap.PAGES[path][1]))
         if classify(sec) == 'faq':
             for b in [x for x in sec['blocks'] if x['t'] == 'h3']:
                 faq_ld.append({'@type': 'Question', 'name': plain(b['text']),
@@ -420,6 +437,7 @@ def main():
         for f in os.listdir(os.path.join(ROOT, 'tools', 'assets', sub)):
             if os.path.isfile(os.path.join(ROOT, 'tools', 'assets', sub, f)): shutil.copy(os.path.join(ROOT, 'tools', 'assets', sub, f), os.path.join(OUT, 'assets', sub, f))
     shutil.copytree(os.path.join(ROOT, 'tools', 'assets', 'brand'), os.path.join(OUT, 'assets', 'brand'))
+    shutil.copytree(os.path.join(ROOT, 'tools', 'assets', 'images', 'photos'), os.path.join(OUT, 'assets', 'images', 'photos'))
     for f in os.listdir(os.path.join(OUT, 'assets', 'favicon')):          # template-branded favicons are not used
         if f.endswith('.png'): os.remove(os.path.join(OUT, 'assets', 'favicon', f))
     for p in pages:

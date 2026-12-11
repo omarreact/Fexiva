@@ -133,3 +133,14 @@
 /* brand logo */
 .gl-brand-logo{display:block;height:2rem;width:auto}
 @media (max-width:1199px){.gl-brand-logo{height:1.75rem}}
+
+/* ---- photos ---- */
+.gl-hero-grid{position:relative;z-index:1}
+.gl-hero-grid.has-photo{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:3.5rem;align-items:center}
+.gl-hero-photo{margin:0;border-radius:1.25rem;overflow:hidden;aspect-ratio:4/3;border:1px solid rgba(41,255,212,.25);box-shadow:0 30px 80px -30px rgba(8,212,175,.5);position:relative}
+.gl-hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,10,6,0) 55%,rgba(3,10,6,.55));pointer-events:none}
+.gl-hero-photo img,.gl-band img{display:block;width:100%;height:100%;object-fit:cover}
+.gl-photo-band{padding:1rem 0 3rem}
+.gl-band{margin:0;border-radius:1.5rem;overflow:hidden;aspect-ratio:18/7;border:1px solid rgba(255,255,255,.1);position:relative}
+.gl-band::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,10,6,.35),rgba(3,10,6,0) 45%);pointer-events:none}
+@media (max-width:991px){.gl-hero-grid.has-photo{grid-template-columns:minmax(0,1fr);gap:2rem}.gl-hero-photo{aspect-ratio:16/10}.gl-band{aspect-ratio:16/8;border-radius:1rem}.gl-photo-band{padding:.5rem 0 2rem}}
