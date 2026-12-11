@@ -1,0 +1,1 @@
+gsap.registerPlugin(ScrollTrigger,SplitText);var lenis=new Lenis({smoothWheel:true,lerp:.1,wheelMultiplier:1,infinite:false});function raf(t){lenis.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf);

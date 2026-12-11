@@ -40,5 +40,13 @@ function init(){
   });
  });
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+function ready(){var f=function(){document.documentElement.classList.add('gl-ready')};if(document.readyState==='complete')f();else window.addEventListener('load',function(){setTimeout(f,300)})}
+function lazyBg(){
+ var els=document.querySelectorAll('[data-bg]');if(!els.length)return;
+ function load(e){e.style.backgroundImage='url("'+e.getAttribute('data-bg')+'")';e.setAttribute('data-bg-ready','')}
+ if(!('IntersectionObserver' in window)){for(var i=0;i<els.length;i++)load(els[i]);return}
+ var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){load(x.target);io.unobserve(x.target)}})},{rootMargin:'600px 0px'});
+ for(var k=0;k<els.length;k++)io.observe(els[k]);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){init();lazyBg();ready()});else{init();lazyBg();ready()}
 })();

@@ -88,7 +88,7 @@
 .gl-footer-cols{display:grid !important;grid-template-columns:repeat(4,1fr);gap:2rem}
 @media (max-width:767px){.gl-footer-cols{grid-template-columns:1fr 1fr}}
 .gl-risk{font-size:.82rem;line-height:1.6;color:#8c9792;max-width:60rem;margin-bottom:1.5rem}
-.gl-wordmark{font-family:var(--_typography---font-family--heading-font-family,inherit);font-size:clamp(2.5rem,9vw,7rem);line-height:1;letter-spacing:-.04em;color:rgba(255,255,255,.08);white-space:nowrap;overflow:hidden;user-select:none}
+.gl-wordmark{font-family:var(--_typography---font-family--heading-font-family,inherit);font-size:clamp(2.5rem,9vw,7rem);line-height:1;letter-spacing:-.04em;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;user-select:none}
 
 .nav-content-block .gl-brand{margin-right:1.5rem}
 .gl-prose-body .text-size-regular,.gl-lead .text-size-regular,.gl-after .text-size-regular,.gl-intro-body .text-size-regular{font-size:1.06rem;line-height:1.75;color:#b9c4bf}
@@ -271,3 +271,12 @@
 .gl-overview-tag::before{content:"";width:.5rem;height:.5rem;background:#29ffd4;transform:rotate(45deg);box-shadow:0 0 8px #29ffd4}
 .gl-overview .gl-intro-body p{font-size:1.15rem;line-height:1.7;color:#d6efe7;max-width:60rem;margin:0}
 @media (max-width:991px){.gl-overview-grid{grid-template-columns:1fr;gap:.8rem}}
+
+.gl-cta-card{background-image:none;background-color:#06130e}
+.gl-photo-bg:not([data-bg-ready]),.gl-cta-photo:not([data-bg-ready]){background-image:none}
+
+/* cheaper paint: soft orbs are gradients (no blur filter) and motion starts after load */
+.gl-hh-orb{filter:none}
+.gl-hh-orb.o1{background:radial-gradient(circle,rgba(41,255,212,.22),transparent 68%)}
+.gl-hh-orb.o2{background:radial-gradient(circle,rgba(15,211,145,.18),transparent 68%)}
+html:not(.gl-ready) .gl-hh-orb,html:not(.gl-ready) .gl-hh-photo img,html:not(.gl-ready) .gl-hh-card,html:not(.gl-ready) .gl-hh-ring,html:not(.gl-ready) .gl-hchip,html:not(.gl-ready) .gl-cta-photo{animation:none}

@@ -81,6 +81,13 @@ def prefix(chunk, frm):
     return re.sub(r'((?:href|src)=")assets/', lambda m: m.group(1) + '../' * depth(frm) + 'assets/', chunk)
 
 # ---------------------------------------------------------------- shared chrome
+def preloads(path):
+    """preload the two body fonts and the above-the-fold photo"""
+    out = ''.join('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin/>' % asset(path, 'fonts/switzer-%s.woff2' % w) for w in ('regular', 'medium'))
+    hero = 12955791 if path == '/' else (photomap.PAGES.get(path) or (None, None))[0]
+    if hero: out += '<link rel="preload" href="%s" as="image" type="image/webp" fetchpriority="high" imagesrcset="%s 768w, %s 1000w" imagesizes="(max-width:991px) 92vw, 520px"/>' % (asset(path, 'images/photos/p%d-hero.webp' % hero), asset(path, 'images/photos/p%d-hero-sm.webp' % hero), asset(path, 'images/photos/p%d-hero.webp' % hero))
+    return out
+
 def head(page, pages_by_path, extra_ld=''):
     p = page
     title = plain(p['h1'])
@@ -116,6 +123,7 @@ def head(page, pages_by_path, extra_ld=''):
          '<meta content="website" property="og:type"/><meta content="%s" property="og:url"/><meta content="%s" property="og:site_name"/>' % (canon, esc(BRAND)),
          '<meta content="summary_large_image" name="twitter:card"/><meta content="%s" name="twitter:title"/><meta content="%s" name="twitter:description"/>' % (esc(full), esc(desc)),
          '<meta content="width=device-width, initial-scale=1" name="viewport"/>',
+         preloads(p['path']),
          '<link href="%s" rel="stylesheet" type="text/css"/><link href="%s" rel="stylesheet" type="text/css"/>' % (css, css2),
          '<link href="%s" rel="icon" type="image/svg+xml"/><link href="%s" rel="icon" type="image/webp" sizes="192x192"/><link href="%s" rel="icon" type="image/webp" sizes="512x512"/>' % (
              asset(p['path'], 'brand/favicon.svg'), asset(p['path'], 'brand/icon-192.webp'), asset(p['path'], 'brand/icon-512.webp')),
@@ -243,9 +251,9 @@ class Vis:
             kind = self.dias[self.di % len(self.dias)]; self.di += 1
             return '<figure class="gl-vis gl-vis-dia" aria-hidden="false">%s</figure>' % diagrams.make(kind, 'u%d' % self.uid), side
         pid = self.photos[self.pi % len(self.photos)]; self.pi += 1
-        return ('<figure class="gl-vis gl-vis-photo"><img src="%s" width="800" height="1000" alt="%s" loading="lazy" decoding="async"/>'
+        return ('<figure class="gl-vis gl-vis-photo"><img src="%s" srcset="%s 480w, %s 800w" sizes="(max-width:991px) 92vw, 440px" width="800" height="1000" alt="%s" loading="lazy" decoding="async"/>'
                 '<span class="gl-badge"><img src="%s" width="20" height="22" alt="" loading="lazy"/>GreyLabelForexNet</span></figure>') % (
-                    ph(self.path, pid, 'side'), esc(photomap.ALT[pid]), asset(self.path, 'brand/logo-mark.svg')), side
+                    ph(self.path, pid, 'side'), ph(self.path, pid, 'side-sm'), ph(self.path, pid, 'side'), esc(photomap.ALT[pid]), asset(self.path, 'brand/logo-mark.svg')), side
     def bg(self):
         if not self.photos: return None
         pid = self.photos[(self.pi + 1) % len(self.photos)]; self.pi += 1
@@ -269,7 +277,7 @@ def render_section(sec, idx, bg, vis=None, vside='l', bgpid=None, frm='/'):
     if short: cls += ' gl-short'
     sty = ''
     if short and bgpid:
-        cls += ' gl-photo-bg'; sty = ' style="background-image:url(%s)"' % ph(frm, bgpid, 'bg'); vis = None
+        cls += ' gl-photo-bg'; sty = ' data-bg="%s"' % ph(frm, bgpid, 'bg'); vis = None
     split = ('<div class="gl-split is-%s">%%s<div class="gl-split-main">%%s</div></div>' % vside) if vis else None
     if kind == 'cards':
         cards = ''.join(
@@ -302,7 +310,7 @@ def render_section(sec, idx, bg, vis=None, vside='l', bgpid=None, frm='/'):
                 cls, sty, section_head(sec['h2'], idx + 1), reveal(1), body))
 
 def cta(frm, title, text, label='Get a free quote', to='/get-quote/', alt=True, pid=None):
-    pic = ('<div class="gl-cta-photo" style="background-image:url(%s)"></div>' % ph(frm, pid, 'bg')) if pid else ''
+    pic = ('<div class="gl-cta-photo" data-bg="%s"></div>' % ph(frm, pid, 'bg')) if pid else ''
     return ('<section class="section_cta"><div class="section-gap bottom-gap"><div class="w-layout-blockcontainer container-main w-container"><div class="cta-card gl-cta-card">' + pic + '<div class="cta-content">'
             '<div class="cta-text-block"><div class="cta-ttitle-block"><h2 class="heading-style-2" section-title="">%s</h2></div>'
             '<div class="cta-summary-block"><p class="text-size-regular text-color-white" reveal-anim-2="">%s</p></div></div>'
@@ -418,14 +426,14 @@ def hero_home(p):
         '<div class="gl-hh-cta"><a href="%s" class="primary-button">Get a free quote</a><a href="%s" class="gl-hh-link">See how launch works <span aria-hidden="true">&rarr;</span></a></div>'
         '<ul class="gl-hh-stats"><li><b>2 days</b><span>Typical launch</span></li><li><b>MT4 + MT5</b><span>Branded platforms</span></li><li><b>A-book + B-book</b><span>Liquidity routing</span></li></ul></div>'
         '<div class="gl-hh-visual"><span class="gl-hh-ring" aria-hidden="true"></span>'
-        '<figure class="gl-hh-photo"><img src="%s" width="1000" height="750" alt="%s" fetchpriority="high" decoding="async"/></figure>'
+        '<figure class="gl-hh-photo"><img src="%s" srcset="%s 768w, %s 1000w" sizes="(max-width:991px) 92vw, 520px" width="1000" height="750" alt="%s" fetchpriority="high" decoding="async"/></figure>'
         '<div class="gl-hh-card c-market"><div class="gl-hh-row"><span>EUR / USD</span><em>Live</em></div><strong>1.0842</strong>'
         '<svg viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true"><polyline class="gl-hh-spark" points="%s"/></svg><small>Illustrative</small></div>'
         '<div class="gl-hh-card c-launch"><span>Typical launch time</span><strong>2 days</strong><div class="gl-hh-bar"><i></i></div></div>'
         '<div class="gl-hh-card c-chips"><span>MT4</span><span>MT5</span><span>CRM</span><span>Liquidity</span></div>'
         '</div></div></div></section>') % (
             esc(short_lede(lede)), href(path, '/get-quote/'), href(path, '/forex-broker-turnkey/how-it-works/'),
-            asset(path, 'images/photos/p12955791-hero.webp'), esc(photomap.ALT[12955791]), pts)
+            asset(path, 'images/photos/p12955791-hero.webp'), asset(path, 'images/photos/p12955791-hero-sm.webp'), asset(path, 'images/photos/p12955791-hero.webp'), esc(photomap.ALT[12955791]), pts)
 
 # ---------------------------------------------------------------- page assembly
 def build_page(p, pages, by):
@@ -556,6 +564,8 @@ def main():
     slim.SITE = OUT
     print('slimming: unused CSS rules, head rules and files')
     slim.css_purge(); slim.head_rules(); slim.counters(); slim.files()
+    import optimize; optimize.main()
+    shutil.copy(os.path.join(ROOT, 'tools', 'vercel.json'), os.path.join(OUT, 'vercel.json'))
     print('built', len(pages), 'pages ->', OUT)
 
 if __name__ == '__main__':
