@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""Build the greylabelforex.net HTML site from the content docx, using the Fexiva template.
+
+    python tools/build.py            # writes ./site/
+
+Inputs : tools/content/content.html   (pandoc export of greylabelforex.net.docx: pandoc x.docx -t html --wrap=none -o content.html)
+         the pristine Fexiva template (assets/, index.html hero)
+Output : site/  - 58 pages at the URLs from the content file (dir/index.html, relative links, works from file://)
+The site is generated, never hand-edited: change the content file or this script and rebuild.
+"""
+import html as H, json, os, re, shutil, sys
+from content_model import load
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEMPLATE = os.environ.get('FEXIVA_TEMPLATE', os.path.join(ROOT, 'tools', 'template'))
+OUT = os.path.join(ROOT, 'site')
+BRAND = 'Grey Label Forex Solution'
+SHORT = 'Grey Label Forex'
+DOMAIN = 'https://www.greylabelforex.net'
+
+ICONS = [
+    '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+    '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',
+    '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.2 1.3-4 3.5-4.5"/>',
+    '<path d="M4 7h16M4 12h16M4 17h10"/>',
+    '<path d="M12 3v18M7 8c0-1.7 2.2-3 5-3s5 1.3 5 3-2.2 3-5 3-5 1.3-5 3 2.2 3 5 3 5-1.3 5-3"/>',
+    '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+    '<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>',
+]
+
+NAV = [  # (label, path or None, [children paths])
+    ('About', '/about-us/', ['/about-us/why-choose-us/', '/about-us/testimonials/']),
+    ('Solutions', None, ['/forex-white-label/', '/forex-grey-label/', '/mt-admin-license/', '/forex-broker-turnkey/']),
+    ('Technology', None, ['/forex-liquidity/', '/forex-crm/', '/trading-platforms/', '/tools-for-brokers/']),
+    ('Launch', None, ['/forex-company-license/', '/branding-marketing/']),
+    ('Pricing', '/pricing/', []),
+    ('Blog', '/blog/', []),
+    ('Contact', '/contact/', []),
+]
+
+# ---------------------------------------------------------------- helpers
+def esc(s): return H.escape(s, quote=True)
+def plain(s): return re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', '', s))).strip()
+
+def dir_of(path):          # '/about-us/' -> 'about-us', '/' -> ''
+    return path.strip('/')
+
+def depth(path): return len([x for x in dir_of(path).split('/') if x])
+
+def href(frm, to):
+    pre = '../' * depth(frm)
+    d = dir_of(to)
+    return pre + (d + '/' if d else '') + 'index.html'
+
+def asset(frm, p): return '../' * depth(frm) + 'assets/' + p
+
+def icon(i):
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" '
+            'stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">%s</svg>' % ICONS[i % len(ICONS)])
+
+def fix_links(htmlstr, frm, pages_by_path):
+    return htmlstr
+
+# ---------------------------------------------------------------- shared chrome
+def head(page, pages_by_path, extra_ld=''):
+    p = page
+    title = plain(p['h1'])
+    full = '%s | %s' % (title, SHORT)
+    if len(full) > 78: full = title
+    desc = ''
+    for it in p['intro']:
+        if it['t'] == 'p':
+            desc = it['text']; break
+    if len(desc) > 158:
+        cut = desc[:158]
+        desc = (cut.rsplit('. ', 1)[0] + '.') if '. ' in cut[80:] else cut.rsplit(' ', 1)[0] + '…'
+    canon = DOMAIN + p['path']
+    css = asset(p['path'], 'css/style.css'); css2 = asset(p['path'], 'css/content.css')
+    ld = [{'@context': 'https://schema.org', '@type': 'WebPage', 'name': title, 'url': canon, 'description': desc,
+           'isPartOf': {'@type': 'WebSite', 'name': BRAND, 'url': DOMAIN + '/'}}]
+    if p['path'] == '/':
+        ld.append({'@context': 'https://schema.org', '@type': 'Organization', 'name': BRAND, 'url': DOMAIN + '/',
+                   'description': 'Grey label and white label forex technology provider: MT4 and MT5, CRM, liquidity, payments and brokerage launch support.'})
+    crumbs = breadcrumbs(p, pages_by_path)
+    if len(crumbs) > 1:
+        ld.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'name': c['name'], 'item': DOMAIN + c['path']} for i, c in enumerate(crumbs)]})
+    robots = 'noindex' if p['path'] == '/sitemap/' else 'index,follow'
+    s = ['<!DOCTYPE html>\n<html class="" lang="en"><head><meta charset="utf-8"/>',
+         '<title>%s</title>' % esc(full),
+         '<meta content="%s" name="description"/>' % esc(desc),
+         '<meta content="%s" name="keywords"/>' % esc(p['keywords']),
+         '<meta content="%s" name="robots"/>' % robots,
+         '<link href="%s" rel="canonical"/>' % canon,
+         '<meta content="%s" property="og:title"/><meta content="%s" property="og:description"/>' % (esc(full), esc(desc)),
+         '<meta content="website" property="og:type"/><meta content="%s" property="og:url"/><meta content="%s" property="og:site_name"/>' % (canon, esc(BRAND)),
+         '<meta content="summary_large_image" name="twitter:card"/><meta content="%s" name="twitter:title"/><meta content="%s" name="twitter:description"/>' % (esc(full), esc(desc)),
+         '<meta content="width=device-width, initial-scale=1" name="viewport"/>',
+         '<link href="%s" rel="stylesheet"/><link href="%s" rel="stylesheet"/>' % (css, css2),
+         '<link href="%s" rel="icon" type="image/svg+xml"/>' % asset(p['path'], 'media/favicon-gl.svg')]
+    for l in ld + extra_ld_list(extra_ld):
+        s.append('<script type="application/ld+json">%s</script>' % json.dumps(l, ensure_ascii=False))
+    s.append('</head>')
+    return ''.join(s)
+
+def extra_ld_list(x):
+    return x if isinstance(x, list) else []
+
+def breadcrumbs(p, by):
+    out = [dict(name='Home', path='/')]
+    parts = [x for x in dir_of(p['path']).split('/') if x]
+    for i in range(1, len(parts)):
+        pp = '/' + '/'.join(parts[:i]) + '/'
+        if pp in by: out.append(dict(name=by[pp]['name'], path=pp))
+    if p['path'] != '/': out.append(dict(name=p['name'], path=p['path']))
+    return out
+
+def brand_block(frm):
+    return ('<a class="brand-logo-block w-nav-brand gl-brand" href="%s" aria-label="%s home">'
+            '<span class="gl-brand-mark" aria-hidden="true"></span><span class="gl-brand-text">Grey Label <b>Forex</b></span></a>' % (href(frm, '/'), esc(BRAND)))
+
+def header(frm, by):
+    items = []
+    for label, path, kids in NAV:
+        if kids:
+            sub = ''.join('<a class="gl-drop-link" href="%s">%s</a>' % (href(frm, k), esc(by[k]['name'])) for k in kids)
+            if path: items.append('<div class="gl-dropdown"><a class="nav-link-item w-nav-link" href="%s">%s</a><button class="gl-drop-toggle" type="button" aria-label="%s menu" aria-expanded="false"></button><div class="gl-drop-menu">%s</div></div>' % (href(frm, path), label, label, sub))
+            else: items.append('<div class="gl-dropdown"><span class="nav-link-item w-nav-link gl-drop-label" tabindex="0">%s</span><button class="gl-drop-toggle" type="button" aria-label="%s menu" aria-expanded="false"></button><div class="gl-drop-menu">%s</div></div>' % (label, label, sub))
+        else:
+            items.append('<a class="nav-link-item w-nav-link" href="%s">%s</a>' % (href(frm, path), label))
+    quote = href(frm, '/get-quote/')
+    return ('<header class="section_header"><div class="navbar w-nav" data-animation="over-right" data-collapse="medium" data-duration="400" role="banner">'
+            '<div class="nav-inner-block"><div class="container-main w-container"><div class="nav-content-block">' + brand_block(frm) +
+            '<nav class="nav-menu-content w-nav-menu" role="navigation" aria-label="Main"><div class="nav-link-block"><div class="nav-menu-top">' + brand_block(frm) +
+            '<div class="menu-button-block"><div class="menu-close-button w-nav-button"><div class="menu-button-icon w-icon-nav-menu"></div></div></div></div>' +
+            ''.join(items) +
+            '<div class="general-button-block is-1"><a class="primary-button" href="%s">Get a quote</a></div></div></nav>' % quote +
+            '<div class="nav-button-block"><div class="general-button-block is-2"><a class="primary-button" href="%s">Get a quote</a></div>' % quote +
+            '<div class="menu-button-block"><div class="menu-open-button w-nav-button"><div class="menu-button-icon w-icon-nav-menu"></div></div></div></div>'
+            '</div></div></div></div></header>')
+
+def footer(frm, by):
+    def col(title, paths):
+        return '<div class="footer-link-column"><div class="footer-column-title">%s</div><div class="footer-link-list">%s</div></div>' % (
+            title, ''.join('<a class="footer-link" href="%s">%s</a>' % (href(frm, q), esc(by[q]['name'])) for q in paths))
+    cols = (col('Solutions', ['/forex-white-label/', '/forex-grey-label/', '/mt-admin-license/', '/forex-broker-turnkey/', '/pricing/']) +
+            col('Technology', ['/forex-liquidity/', '/forex-crm/', '/trading-platforms/', '/tools-for-brokers/']) +
+            col('Launch &amp; Grow', ['/forex-company-license/', '/branding-marketing/', '/about-us/', '/about-us/testimonials/', '/blog/']) +
+            col('Help &amp; Legal', ['/faq/', '/contact/', '/get-quote/', '/privacy-policy/', '/terms-and-conditions/', '/risk-disclosure/', '/sitemap/']))
+    return ('<footer class="section_footer"><div class="footer-glow"></div><div class="w-layout-blockcontainer container-main w-container"><div class="footer-main">'
+            '<div class="footer-top"><div class="footer-link-columns gl-footer-cols">' + cols + '</div><div class="footer-divider"></div>'
+            '<div class="footer-newsletter"><div class="footer-newsletter-title">Get new broker guides by email</div>'
+            '<div class="footer-form w-form"><form action="#" class="footer-form" data-name="Newsletter Form" data-static-form="" method="post" novalidate>'
+            '<input aria-label="Email address" class="footer-input w-input" data-name="Email" maxlength="256" name="Email" placeholder="Enter your email address" required="" type="email"/>'
+            '<input class="primary-button w-button" data-static-submit="" type="submit" value="Subscribe"/></form>'
+            '<div class="w-form-done"><div>Thank you! Your submission has been received.</div></div></div></div></div>'
+            '<div class="footer-bottom"><div class="gl-risk">Trading leveraged products such as forex and CFDs carries a high level of risk and may not be suitable for every investor. '
+            'Grey Label Forex Solution provides technology and services to brokers and does not itself offer trading accounts to the public. See the <a class="footer-inline-link" href="%s">Risk Disclosure</a>.</div>'
+            '<div class="footer-brand-block"><div class="gl-wordmark" aria-hidden="true">Grey Label Forex</div><div class="footer-copyright-bar"><div class="footer-copyright-text">© 2026 %s. All rights reserved.</div>'
+            '<div class="footer-copyright-text"><a class="footer-inline-link" href="%s">Privacy</a> · <a class="footer-inline-link" href="%s">Terms</a> · <a class="footer-inline-link" href="%s">Sitemap</a></div></div></div></div>'
+            '</div></div></footer>') % (href(frm, '/risk-disclosure/'), esc(BRAND), href(frm, '/privacy-policy/'), href(frm, '/terms-and-conditions/'), href(frm, '/sitemap/'))
+
+# ---------------------------------------------------------------- content renderers
+def reveal(n): return 'reveal-anim-%d=""' % (1 + n % 5)
+
+def prose_html(blocks):
+    out = []
+    for b in blocks:
+        if b['t'] == 'p': out.append('<p class="text-size-regular">%s</p>' % b['html'])
+        elif b['t'] in ('ul', 'ol'):
+            out.append(re.sub(r'^<(ul|ol)[^>]*>', r'<\1 class="gl-list">', b['html'], count=1))
+        elif b['t'] == 'table':
+            t = re.sub(r'<colgroup>.*?</colgroup>', '', b['html'], flags=re.S)
+            out.append('<div class="gl-table-wrap"><table class="gl-table">%s</table></div>' % re.sub(r'^<table[^>]*>|</table>$', '', t.strip()))
+        elif b['t'] == 'h3':
+            out.append('<h3 class="heading-style-5 gl-h3">%s</h3>' % b['text'])
+            out.append(prose_html(b['body']))
+    return ''.join(out)
+
+def is_question(t): return plain(t).rstrip().endswith('?')
+
+def classify(sec):
+    h3s = [b for b in sec['blocks'] if b['t'] == 'h3']
+    others = [b for b in sec['blocks'] if b['t'] != 'h3']
+    if len(h3s) >= 2 and sum(is_question(b['text']) for b in h3s) >= max(2, len(h3s) // 2 + 1): return 'faq'
+    if len(h3s) >= 2:
+        short = all(all(x['t'] == 'p' for x in b['body']) and sum(len(x['text']) for x in b['body']) <= 360 for b in h3s)
+        if short: return 'cards'
+    return 'prose'
+
+def section_head(h2, n, center=False):
+    if not h2: return ''
+    return ('<div class="section-header%s"><div class="section-eyebrow" %s><div class="section-eyebrow-dot"></div><div class="section-eyebrow-text">%02d</div></div>'
+            '<h2 class="heading-style-2" section-title="">%s</h2></div>') % (' is-center' if center else '', reveal(0), n, h2)
+
+def render_section(sec, idx, bg):
+    kind = classify(sec)
+    h3s = [b for b in sec['blocks'] if b['t'] == 'h3']
+    lead = [b for b in sec['blocks'] if b['t'] != 'h3' and sec['blocks'].index(b) < (sec['blocks'].index(h3s[0]) if h3s else 0)]
+    rest = [b for b in sec['blocks'] if b not in lead and b['t'] != 'h3']
+    cls = 'gl-sec ' + ('gl-bg-a' if bg == 0 else 'gl-bg-b')
+    if kind == 'cards':
+        cards = ''.join(
+            '<div class="feature-card" %s><div class="feature-card-icon">%s</div><div class="feature-card-text"><h3 class="feature-card-title">%s</h3>'
+            '<p class="feature-card-desc">%s</p></div><div class="feature-card-overlay"></div></div>' % (
+                reveal(i), icon(idx + i), b['text'], ' '.join(x['html'] for x in b['body'])) for i, b in enumerate(h3s))
+        cols = {2: 'is-2', 4: 'is-4'}.get(len(h3s), '')
+        trailing = prose_html(rest)
+        return ('<section class="%s"><div class="w-layout-blockcontainer container-main w-container">%s%s<div class="feature-card-grid gl-card-grid %s">%s</div>%s</div></section>' % (
+            cls, section_head(sec['h2'], idx + 1, True), ('<div class="gl-lead">%s</div>' % prose_html(lead)) if lead else '', cols, cards,
+            ('<div class="gl-after">%s</div>' % trailing) if trailing else ''))
+    if kind == 'faq':
+        items = ''.join(
+            '<div class="faq-item" data-wf-variant-state="base" %s><div class="faq-content"><div class="faq-question">%s</div><div class="faq-answer"><div class="faq-answer-text">%s</div></div></div>'
+            '<div class="faq-icon"><div class="faq-plus"><div class="faq-plus-bar"></div><div class="faq-plus-bar is-vertical"></div></div></div></div>' % (
+                reveal(i), b['text'], ''.join('<p>%s</p>' % x['html'] if x['t'] == 'p' else x.get('html', '') for x in b['body'])) for i, b in enumerate(h3s))
+        return ('<section class="%s gl-faq"><div class="w-layout-blockcontainer container-main w-container">%s%s<div class="faq-list gl-faq-list">%s</div>%s</div></section>' % (
+            cls, section_head(sec['h2'], idx + 1), ('<div class="gl-lead">%s</div>' % prose_html(lead)) if lead else '', items,
+            ('<div class="gl-after">%s</div>' % prose_html(rest)) if rest else ''))
+    # prose (two columns: heading left, body right)
+    body = prose_html(sec['blocks'])
+    return ('<section class="%s"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-prose-grid">'
+            '<div class="gl-prose-head">%s</div><div class="gl-prose-body" %s>%s</div></div></div></section>' % (
+                cls, section_head(sec['h2'], idx + 1), reveal(1), body))
+
+def cta(frm, title, text, label='Get a free quote', to='/get-quote/', alt=True):
+    return ('<section class="section_cta"><div class="section-gap bottom-gap"><div class="w-layout-blockcontainer container-main w-container"><div class="cta-card gl-cta-card"><div class="cta-content">'
+            '<div class="cta-text-block"><div class="cta-ttitle-block"><h2 class="heading-style-2" section-title="">%s</h2></div>'
+            '<div class="cta-summary-block"><p class="text-size-regular text-color-white" reveal-anim-2="">%s</p></div></div>'
+            '<div class="cta-button-block gl-cta-buttons" reveal-anim-2=""><a class="primary-button" href="%s">%s</a>%s</div></div></div></div></div></section>') % (
+        title, text, href(frm, to), label,
+        ('<a class="secondary-button" href="%s">Talk to our team</a>' % href(frm, '/contact/')) if alt else '')
+
+def link_cards(frm, title, eyebrow, paths, by, desc_of):
+    cards = ''.join(
+        '<a class="feature-card gl-link-card" href="%s" %s><div class="feature-card-icon">%s</div><div class="feature-card-text"><h3 class="feature-card-title">%s</h3>'
+        '<p class="feature-card-desc">%s</p></div><div class="feature-card-overlay"></div></a>' % (
+            href(frm, q), reveal(i), icon(i + 2), esc(by[q]['name']), esc(desc_of(by[q]))) for i, q in enumerate(paths))
+    return ('<section class="gl-sec gl-bg-b gl-related"><div class="w-layout-blockcontainer container-main w-container"><div class="section-header is-center">'
+            '<div class="section-eyebrow" reveal-anim-1=""><div class="section-eyebrow-dot"></div><div class="section-eyebrow-text">%s</div></div>'
+            '<h2 class="heading-style-2" section-title="">%s</h2></div><div class="feature-card-grid gl-card-grid">%s</div></div></section>') % (eyebrow, title, cards)
+
+def short_desc(p):
+    for it in p['intro']:
+        if it['t'] == 'p':
+            t = it['text']
+            if len(t) > 150: t = t[:150].rsplit(' ', 1)[0] + '…'
+            return t
+    return ''
+
+def form_html(kind):
+    interest = ['Grey label', 'White label', 'MT4 / MT5 admin license', 'Turnkey brokerage', 'Liquidity', 'CRM and TradeRoom', 'Other']
+    title = 'Request your quote' if kind == 'quote' else 'Send us a message'
+    return ('<section class="gl-sec gl-bg-b gl-formsec"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-form-card" reveal-anim-2="">'
+            '<h2 class="heading-style-3">%s</h2><p class="text-size-regular">Tell us your markets, timeline and budget. We reply within one working day.</p>'
+            '<form class="gl-form" action="#" data-name="%s" data-static-form="" method="post" novalidate>'
+            '<div class="gl-form-row"><label>Full name<input name="Name" required type="text" autocomplete="name"/></label>'
+            '<label>Email<input name="Email" required type="email" autocomplete="email"/></label></div>'
+            '<div class="gl-form-row"><label>Phone or messaging app<input name="Phone" type="text" autocomplete="tel"/></label>'
+            '<label>Company or brand<input name="Company" type="text" autocomplete="organization"/></label></div>'
+            '<label>Interested in<select name="Interest">%s</select></label>'
+            '<label>Target markets and timeline<textarea name="Message" rows="5"></textarea></label>'
+            '<div class="gl-form-actions"><input class="primary-button w-button" type="submit" value="%s"/></div>'
+            '</form></div></div></section>') % (
+        title, kind, ''.join('<option>%s</option>' % o for o in interest), 'Send request' if kind == 'quote' else 'Send message')
+
+def sitemap_tree(frm, pages, by):
+    mains = [p for p in pages if p['kind'] == 'Main' and p['path'] != '/']
+    out = []
+    for m in mains:
+        kids = [p for p in pages if p['kind'] == 'Sub' and p['path'].startswith(m['path']) and p['path'] != m['path']]
+        out.append('<div class="gl-sm-col"><h3 class="heading-style-5 gl-h3"><a href="%s">%s</a></h3>%s</div>' % (
+            href(frm, m['path']), esc(m['name']),
+            ('<ul class="gl-list">%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (href(frm, k['path']), esc(k['name'])) for k in kids)) if kids else ''))
+    return '<section class="gl-sec gl-bg-a"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-sm-grid">%s</div></div></section>' % ''.join(out)
+
+# ---------------------------------------------------------------- hero
+def hero_page(p, by):
+    crumbs = breadcrumbs(p, by)
+    bc = ''.join(('<a href="%s">%s</a><span>/</span>' % (href(p['path'], c['path']), esc(c['name']))) for c in crumbs[:-1])
+    lede = ''
+    for it in p['intro']:
+        if it['t'] == 'p': lede = it['html']; break
+    return ('<section class="section_utility-hero"><div class="w-layout-blockcontainer container-main page-hero-content w-container"><div class="section-header">'
+            '<nav class="gl-crumbs" aria-label="Breadcrumb">%s<span aria-current="page">%s</span></nav>'
+            '<div class="section-eyebrow" page-load-1=""><div class="section-eyebrow-dot"></div><div class="section-eyebrow-text">%s</div></div>'
+            '<h1 class="heading-style-1 is-page-hero" hero-title="">%s</h1><p class="text-size-large text-color-white is-hero-text" page-load-3="">%s</p>'
+            '<div class="gl-hero-buttons" page-load-4=""><a class="primary-button" href="%s">Get a free quote</a><a class="secondary-button" href="%s">Talk to our team</a></div>'
+            '</div></div></section>') % (bc, esc(p['name']), esc(p['name']), p['h1'], lede, href(p['path'], '/get-quote/'), href(p['path'], '/contact/'))
+
+def hero_home(p):
+    t = open(os.path.join(TEMPLATE, 'index.html'), encoding='utf-8').read()
+    m = re.search(r'<section class="section_hero">.*?</section>', t, re.S)
+    s = m.group(0)
+    lede = next((i['text'] for i in p['intro'] if i['t'] == 'p'), '')
+    s = re.sub(r'(<h1 class="heading-style-1 home-hero" hero-title="">).*?(</h1>)', lambda m_: m_.group(1) + p['h1'] + m_.group(2), s, flags=re.S)
+    s = re.sub(r'(<p class="text-size-regular text-color-white hero-text"[^>]*>).*?(</p>)', lambda m_: m_.group(1) + esc(lede) + m_.group(2), s, count=1, flags=re.S)
+    s = s.replace('href="inner-pages/contact.html">Get started', 'href="get-quote/index.html">Get a free quote')
+    s = s.replace('Plan your brokerage', 'Plan your brokerage')
+    s = s.replace('$23,105.00', '2 days').replace('Account status', 'Typical launch').replace('Trading activity', 'Platforms')
+    s = s.replace('>Available<', '>MT4 and MT5<').replace('Platform Choices', 'Platform choices')
+    s = s.replace('Hand holding a phone showing the Fexiva finance dashboard', 'Trader using a mobile trading dashboard')
+    s = s.replace('Portrait of a Fexiva customer', 'Portrait of a broker client')
+    s = s.replace('src="assets/', 'src="assets/')
+    return s
+
+# ---------------------------------------------------------------- page assembly
+def build_page(p, pages, by):
+    path = p['path']
+    parts = []
+    parts.append(hero_home(p) if path == '/' else hero_page(p, by))
+    extra = []
+    if path in ('/get-quote/', '/contact/'):
+        parts.append(form_html('quote' if path == '/get-quote/' else 'contact'))
+    secs = list(p['sections'])
+    # leftover intro paragraphs
+    intro_rest = [i for i in p['intro'] if i['t'] == 'p'][1:]
+    if intro_rest or path == '/':
+        pass
+    final_cta = None
+    legal = path in ('/privacy-policy/', '/terms-and-conditions/', '/risk-disclosure/', '/sitemap/')
+    if secs and not legal:
+        last = secs[-1]
+        if all(b['t'] == 'p' for b in last['blocks']) and len(last['blocks']) <= 3 and last['blocks']:
+            final_cta = secs.pop()
+    if intro_rest and path != '/':
+        parts.append('<section class="gl-sec gl-bg-a gl-intro"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-intro-body">%s</div></div></section>' % prose_html(intro_rest))
+    faq_ld = []
+    n = 0
+    for i, sec in enumerate(secs):
+        if path == '/sitemap/' and any(b['t'] == 'ul' for b in sec['blocks']):
+            continue
+        if path == '/sitemap/' and not any(b['t'] == 'ul' for b in sec['blocks']) and sec['h2'].startswith("Can't"):
+            parts.append(sitemap_tree(path, pages, by))
+        parts.append(render_section(sec, n, n % 2 if intro_rest or True else 0))
+        n += 1
+        if classify(sec) == 'faq':
+            for b in [x for x in sec['blocks'] if x['t'] == 'h3']:
+                faq_ld.append({'@type': 'Question', 'name': plain(b['text']),
+                               'acceptedAnswer': {'@type': 'Answer', 'text': ' '.join(x.get('text', plain(x.get('html', ''))) for x in b['body'])}})
+    # related pages
+    if path == '/':
+        mains = [q['path'] for q in pages if q['kind'] == 'Main' and q['path'] not in ('/', '/blog/', '/faq/', '/contact/', '/get-quote/', '/pricing/', '/sitemap/', '/privacy-policy/', '/terms-and-conditions/', '/risk-disclosure/')]
+        parts.append(link_cards(path, 'Explore every part of your brokerage', 'Services', mains, by, short_desc))
+    elif p['kind'] == 'Main':
+        kids = [q['path'] for q in pages if q['kind'] == 'Sub' and q['path'].startswith(path) and q['path'] != path]
+        if kids: parts.append(link_cards(path, 'More in %s' % esc(p['name']), 'Explore', kids, by, short_desc))
+    else:
+        top = '/' + dir_of(path).split('/')[0] + '/'
+        sibs = [q['path'] for q in pages if q['path'].startswith(top) and q['path'] != path and q['kind'] == 'Sub']
+        if top in by: sibs = [top] + sibs
+        if sibs: parts.append(link_cards(path, 'Keep exploring', 'Related pages', sibs[:6], by, short_desc))
+    if not legal:
+        if final_cta:
+            parts.append(cta(path, final_cta['h2'], ' '.join(b['html'] for b in final_cta['blocks'])))
+        else:
+            parts.append(cta(path, 'Ready to launch your brokerage?', 'Tell us your markets, timeline and budget and we will show you the setup that fits.'))
+    if faq_ld:
+        extra.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': faq_ld[:40]})
+    doc = (head(p, by, extra) + '<body><div class="page-wrapper"><a class="gl-skip" href="#main">Skip to content</a>' + header(path, by) +
+           '<main class="main-wrapper" id="main">' + ''.join(parts) + '</main>' + footer(path, by) + '</div>'
+           '<script src="%s"></script><script src="%s"></script></body></html>' % (asset(path, 'js/script.js'), asset(path, 'js/content.js')))
+    return doc
+
+def main():
+    pages = load()
+    by = {p['path']: p for p in pages}
+    assert len(pages) == 58, len(pages)
+    if os.path.exists(OUT): shutil.rmtree(OUT)
+    os.makedirs(OUT)
+    shutil.copytree(os.path.join(TEMPLATE, 'assets'), os.path.join(OUT, 'assets'))
+    for sub in ('css', 'js'):
+        for f in os.listdir(os.path.join(ROOT, 'tools', 'assets', sub)):
+            shutil.copy(os.path.join(ROOT, 'tools', 'assets', sub, f), os.path.join(OUT, 'assets', sub, f))
+    shutil.copy(os.path.join(ROOT, 'tools', 'assets', 'media', 'favicon-gl.svg'), os.path.join(OUT, 'assets', 'media', 'favicon-gl.svg'))
+    for p in pages:
+        d = os.path.join(OUT, dir_of(p['path']))
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(build_page(p, pages, by))
+    nf = dict(num=0, kind='Main', name='Page not found', path='/', keywords='', h1='Page not found', sections=[],
+              intro=[dict(t='p', html='The page you are looking for does not exist or has moved. Use the menu above, or go back to the home page or the sitemap.', text='The page you are looking for does not exist or has moved. Use the menu above, or go back to the home page or the sitemap.')])
+    doc = build_page(nf, pages, by).replace('content="index,follow"', 'content="noindex"').replace('<link href="https://www.greylabelforex.net/" rel="canonical"/>', '')
+    open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(doc)
+    # sitemap.xml + robots.txt
+    urls = ''.join('<url><loc>%s%s</loc></url>' % (DOMAIN, p['path']) for p in pages if p['path'] != '/sitemap/')
+    open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">%s</urlset>' % urls)
+    open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n' % DOMAIN)
+    json.dump([dict(num=p['num'], name=p['name'], path=p['path'], kind=p['kind']) for p in pages],
+              open(os.path.join(ROOT, 'tools', 'pages.json'), 'w'), indent=1)
+    print('built', len(pages), 'pages ->', OUT)
+
+if __name__ == '__main__':
+    main()

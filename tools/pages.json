@@ -1,0 +1,350 @@
+[
+ {
+  "num": 1,
+  "name": "Home",
+  "path": "/",
+  "kind": "Main"
+ },
+ {
+  "num": 2,
+  "name": "About Us",
+  "path": "/about-us/",
+  "kind": "Main"
+ },
+ {
+  "num": 3,
+  "name": "Why Choose Us",
+  "path": "/about-us/why-choose-us/",
+  "kind": "Sub"
+ },
+ {
+  "num": 4,
+  "name": "Client Testimonials",
+  "path": "/about-us/testimonials/",
+  "kind": "Sub"
+ },
+ {
+  "num": 5,
+  "name": "Forex White Label",
+  "path": "/forex-white-label/",
+  "kind": "Main"
+ },
+ {
+  "num": 6,
+  "name": "MT4 White Label",
+  "path": "/forex-white-label/mt4-white-label/",
+  "kind": "Sub"
+ },
+ {
+  "num": 7,
+  "name": "MT5 White Label",
+  "path": "/forex-white-label/mt5-white-label/",
+  "kind": "Sub"
+ },
+ {
+  "num": 8,
+  "name": "White Label Pricing",
+  "path": "/forex-white-label/pricing/",
+  "kind": "Sub"
+ },
+ {
+  "num": 9,
+  "name": "White Label vs Grey Label",
+  "path": "/forex-white-label/vs-grey-label/",
+  "kind": "Sub"
+ },
+ {
+  "num": 10,
+  "name": "Forex Grey Label",
+  "path": "/forex-grey-label/",
+  "kind": "Main"
+ },
+ {
+  "num": 11,
+  "name": "MT4 Grey Label",
+  "path": "/forex-grey-label/mt4-grey-label/",
+  "kind": "Sub"
+ },
+ {
+  "num": 12,
+  "name": "MT5 Grey Label",
+  "path": "/forex-grey-label/mt5-grey-label/",
+  "kind": "Sub"
+ },
+ {
+  "num": 13,
+  "name": "Grey Label Pricing",
+  "path": "/forex-grey-label/pricing/",
+  "kind": "Sub"
+ },
+ {
+  "num": 14,
+  "name": "Upgrade Grey Label to Admin License",
+  "path": "/forex-grey-label/upgrade-to-admin/",
+  "kind": "Sub"
+ },
+ {
+  "num": 15,
+  "name": "MT4 / MT5 Admin License",
+  "path": "/mt-admin-license/",
+  "kind": "Main"
+ },
+ {
+  "num": 16,
+  "name": "MT4 Admin License",
+  "path": "/mt-admin-license/mt4-admin/",
+  "kind": "Sub"
+ },
+ {
+  "num": 17,
+  "name": "MT5 Admin License",
+  "path": "/mt-admin-license/mt5-admin/",
+  "kind": "Sub"
+ },
+ {
+  "num": 18,
+  "name": "Forex Broker Turnkey",
+  "path": "/forex-broker-turnkey/",
+  "kind": "Main"
+ },
+ {
+  "num": 19,
+  "name": "Turnkey Packages",
+  "path": "/forex-broker-turnkey/packages/",
+  "kind": "Sub"
+ },
+ {
+  "num": 20,
+  "name": "Launch in 2 Days (Process)",
+  "path": "/forex-broker-turnkey/how-it-works/",
+  "kind": "Sub"
+ },
+ {
+  "num": 21,
+  "name": "Forex Liquidity",
+  "path": "/forex-liquidity/",
+  "kind": "Main"
+ },
+ {
+  "num": 22,
+  "name": "A-Book / B-Book / Hybrid",
+  "path": "/forex-liquidity/a-book-b-book/",
+  "kind": "Sub"
+ },
+ {
+  "num": 23,
+  "name": "Liquidity Bridge",
+  "path": "/forex-liquidity/liquidity-bridge/",
+  "kind": "Sub"
+ },
+ {
+  "num": 24,
+  "name": "Prime of Prime (PoP)",
+  "path": "/forex-liquidity/prime-of-prime/",
+  "kind": "Sub"
+ },
+ {
+  "num": 25,
+  "name": "Fx CRM | TradeRoom",
+  "path": "/forex-crm/",
+  "kind": "Main"
+ },
+ {
+  "num": 26,
+  "name": "Trader's Room (Client Portal)",
+  "path": "/forex-crm/traders-room/",
+  "kind": "Sub"
+ },
+ {
+  "num": 27,
+  "name": "IB / Affiliate Portal",
+  "path": "/forex-crm/ib-portal/",
+  "kind": "Sub"
+ },
+ {
+  "num": 28,
+  "name": "Back Office & Admin Panel",
+  "path": "/forex-crm/back-office/",
+  "kind": "Sub"
+ },
+ {
+  "num": 29,
+  "name": "KYC & Compliance Module",
+  "path": "/forex-crm/kyc/",
+  "kind": "Sub"
+ },
+ {
+  "num": 30,
+  "name": "Deposit / Withdrawal Automation",
+  "path": "/forex-crm/payments-automation/",
+  "kind": "Sub"
+ },
+ {
+  "num": 31,
+  "name": "Trading Platforms (Main Room)",
+  "path": "/trading-platforms/",
+  "kind": "Main"
+ },
+ {
+  "num": 32,
+  "name": "Web Trader",
+  "path": "/trading-platforms/web-trader/",
+  "kind": "Sub"
+ },
+ {
+  "num": 33,
+  "name": "Mobile Trading App (iOS / Android)",
+  "path": "/trading-platforms/mobile-app/",
+  "kind": "Sub"
+ },
+ {
+  "num": 34,
+  "name": "Desktop Platform",
+  "path": "/trading-platforms/desktop/",
+  "kind": "Sub"
+ },
+ {
+  "num": 35,
+  "name": "Fx Company & License",
+  "path": "/forex-company-license/",
+  "kind": "Main"
+ },
+ {
+  "num": 36,
+  "name": "Offshore Company Formation",
+  "path": "/forex-company-license/company-formation/",
+  "kind": "Sub"
+ },
+ {
+  "num": 37,
+  "name": "Forex License Options",
+  "path": "/forex-company-license/license-options/",
+  "kind": "Sub"
+ },
+ {
+  "num": 38,
+  "name": "Bank & Merchant Account Support",
+  "path": "/forex-company-license/bank-merchant-account/",
+  "kind": "Sub"
+ },
+ {
+  "num": 39,
+  "name": "Branding & Marketing",
+  "path": "/branding-marketing/",
+  "kind": "Main"
+ },
+ {
+  "num": 40,
+  "name": "Forex Website Design",
+  "path": "/branding-marketing/website-design/",
+  "kind": "Sub"
+ },
+ {
+  "num": 41,
+  "name": "Logo & Brand Identity",
+  "path": "/branding-marketing/brand-identity/",
+  "kind": "Sub"
+ },
+ {
+  "num": 42,
+  "name": "Forex SEO & Marketing",
+  "path": "/branding-marketing/forex-marketing/",
+  "kind": "Sub"
+ },
+ {
+  "num": 43,
+  "name": "IB & Affiliate Marketing",
+  "path": "/branding-marketing/ib-marketing/",
+  "kind": "Sub"
+ },
+ {
+  "num": 44,
+  "name": "Tools for Brokers",
+  "path": "/tools-for-brokers/",
+  "kind": "Main"
+ },
+ {
+  "num": 45,
+  "name": "MT4 / MT5 Plugins",
+  "path": "/tools-for-brokers/mt-plugins/",
+  "kind": "Sub"
+ },
+ {
+  "num": 46,
+  "name": "Risk Management Tools",
+  "path": "/tools-for-brokers/risk-management/",
+  "kind": "Sub"
+ },
+ {
+  "num": 47,
+  "name": "Payment Gateways (PSPs)",
+  "path": "/tools-for-brokers/payment-gateways/",
+  "kind": "Sub"
+ },
+ {
+  "num": 48,
+  "name": "Reports & Analytics",
+  "path": "/tools-for-brokers/reports/",
+  "kind": "Sub"
+ },
+ {
+  "num": 49,
+  "name": "Copy Trading / PAMM / MAM",
+  "path": "/tools-for-brokers/copy-trading/",
+  "kind": "Sub"
+ },
+ {
+  "num": 50,
+  "name": "Blogs & News (index)",
+  "path": "/blog/",
+  "kind": "Main"
+ },
+ {
+  "num": 51,
+  "name": "Pricing / Packages",
+  "path": "/pricing/",
+  "kind": "Main"
+ },
+ {
+  "num": 52,
+  "name": "Get a Quote",
+  "path": "/get-quote/",
+  "kind": "Main"
+ },
+ {
+  "num": 53,
+  "name": "FAQ",
+  "path": "/faq/",
+  "kind": "Main"
+ },
+ {
+  "num": 54,
+  "name": "Contact",
+  "path": "/contact/",
+  "kind": "Main"
+ },
+ {
+  "num": 55,
+  "name": "Privacy Policy",
+  "path": "/privacy-policy/",
+  "kind": "Main"
+ },
+ {
+  "num": 56,
+  "name": "Terms & Conditions",
+  "path": "/terms-and-conditions/",
+  "kind": "Main"
+ },
+ {
+  "num": 57,
+  "name": "Risk Disclosure",
+  "path": "/risk-disclosure/",
+  "kind": "Main"
+ },
+ {
+  "num": 58,
+  "name": "Sitemap (HTML)",
+  "path": "/sitemap/",
+  "kind": "Main"
+ }
+]

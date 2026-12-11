@@ -1,23 +1,28 @@
-# Fexiva — offline HTML website
+# Grey Label Forex Solution - website (greylabelforex.net)
 
-Extract the entire ZIP, then double-click `index.html`. No server, build, Node.js, PHP, installation, or internet connection is required for local pages, CSS, JavaScript, images, fonts, and browser-native motion. JavaScript must be enabled in your browser. Keep the folder structure intact.
+58-page static HTML site built from `greylabelforex.net.docx` on the Fexiva design, plus a generated WordPress block theme.
 
-33 retained HTML pages. Navigation uses relative file links; reusable header/footer reference fragments are not loaded dynamically. Original Switzer fonts are bundled; missing Plus Jakarta Sans is replaced with Switzer. The 13 Lottie illustrations have local SVG/CSS fallbacks (not exact originals). When internet access is available, the site attempts to load the original animation JSON from Webflow's CDN using a pinned Lottie player; it keeps the fallback visible if the player or artwork is unavailable. Original CDN availability and browser rendering have not been verified. Scroll reveals, counters, tabs, menu, FAQ, slider arrows/dots/swipe, and reduced-motion preferences are implemented locally. External links still need internet. Contact and newsletter forms validate locally but do not submit to a server. No authentication backend is included. The original Webflow password page is omitted.
+## The HTML site
+Open `index.html`, or double-click `start.bat` (needs Node.js) to serve it on your network. No build step is needed to view or upload it; upload the whole folder to any static host or cPanel `public_html`.
+Pages live at the URLs from the content file (`/about-us/why-choose-us/` is `about-us/why-choose-us/index.html`). Links are relative, so it also works from `file://`.
 
-Actual file:// browser testing is restricted in the authoring environment; see the separate QA report for isolated local-content tests.
+## WordPress theme
+`wordpress-theme/greylabelforex.zip`
+1. Appearance > Themes > Add New > Upload Theme, install and activate.
+2. Appearance > Theme Setup > "Create / update pages". It creates the 58 pages at the same URLs, sets Home as the front page and permalinks to "Post name".
+Every heading, paragraph, button and image is its own editable block. Per-page title, description, Open Graph and JSON-LD come from the theme.
 
-## Run on your local network (Windows)
-
-1. Install Node.js LTS if it is not already installed.
-2. Clone or download this repository and keep its folder structure intact.
-3. Double-click `start.bat` in the website root, or run `npx --yes http-server@14.1.1 . -a 0.0.0.0 -p 8080 -c-1` from that folder.
-4. Open `http://localhost:8080` on your PC. On another device connected to the same trusted LAN, open `http://YOUR-PC-IP:8080` using the IPv4 address printed by the launcher.
-5. Keep the server window open; press Ctrl+C to stop it.
-
-The first launch may require internet access to download the server package. If access from other devices fails, ensure both devices share the same network, client isolation is disabled, and Windows Firewall permits TCP port 8080 on the private network only. Do not expose the server to the public internet.
-
-Optional firewall rule (PowerShell as Administrator):
-
-```powershell
-New-NetFirewallRule -DisplayName "Fexiva Local Server" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private -RemoteAddress LocalSubnet
+## Rebuild after a content change
 ```
+pandoc tools/content/greylabelforex.net.docx -t html --wrap=none -o tools/content/content.html
+python3 tools/build.py        # writes site/
+python3 tools/wp_theme.py     # writes wordpress-theme/greylabelforex + .zip
+python3 tools/wp_compare.py   # optional: compare a running WordPress against site/
+```
+Needs Python 3 with `beautifulsoup4` and `lxml`. The site and the theme are generated: edit the content file or the scripts, not the output.
+
+## Known limits
+- Contact, quote and newsletter forms validate in the browser but are not connected to any service. Nothing is sent.
+- The home hero phone image is the template's banking-app photo. Swap `assets/media/hero_image_7-1gv1zyg.webp`.
+- Brand is a text wordmark ("Grey Label Forex"); replace it with the real logo in `build.py` (`brand_block`).
+- Template-only pages (style guide, licences, changelog, demo integrations, blog demo) are not part of this site.
