@@ -134,3 +134,7 @@
 @media (max-width:991px){.gl-prose-grid{grid-template-columns:minmax(0,1fr)}}
 .gl-prose-head .heading-style-2,.gl-hero-inner h1{overflow-wrap:break-word}
 @media (max-width:1199px){.nav-link-block{gap:.15rem}.nav-content-block .nav-link-item{padding-left:.55rem;padding-right:.55rem}.gl-brand-text{font-size:1.02rem}.nav-content-block .gl-brand{margin-right:.5rem}}
+
+/* brand logo */
+.gl-brand-logo{display:block;height:2rem;width:auto}
+@media (max-width:1199px){.gl-brand-logo{height:1.75rem}}

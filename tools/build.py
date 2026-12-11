@@ -14,8 +14,8 @@ from content_model import load
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = os.environ.get('FEXIVA_TEMPLATE', os.path.join(ROOT, 'tools', 'template'))
 OUT = os.path.join(ROOT, 'site')
-BRAND = 'Grey Label Forex Solution'
-SHORT = 'Grey Label Forex'
+BRAND = 'GreyLabelForexNet'
+SHORT = 'GreyLabelForexNet'
 DOMAIN = 'https://www.greylabelforex.net'
 
 ICONS = [
@@ -97,6 +97,7 @@ def head(page, pages_by_path, extra_ld=''):
            'isPartOf': {'@type': 'WebSite', 'name': BRAND, 'url': DOMAIN + '/'}}]
     if p['path'] == '/':
         ld.append({'@context': 'https://schema.org', '@type': 'Organization', 'name': BRAND, 'url': DOMAIN + '/',
+                   'logo': DOMAIN + '/assets/brand/icon-512.webp',
                    'description': 'Grey label and white label forex technology provider: MT4 and MT5, CRM, liquidity, payments and brokerage launch support.'})
     crumbs = breadcrumbs(p, pages_by_path)
     if len(crumbs) > 1:
@@ -114,7 +115,9 @@ def head(page, pages_by_path, extra_ld=''):
          '<meta content="summary_large_image" name="twitter:card"/><meta content="%s" name="twitter:title"/><meta content="%s" name="twitter:description"/>' % (esc(full), esc(desc)),
          '<meta content="width=device-width, initial-scale=1" name="viewport"/>',
          '<link href="%s" rel="stylesheet" type="text/css"/><link href="%s" rel="stylesheet" type="text/css"/>' % (css, css2),
-         '<link href="%s" rel="icon" type="image/svg+xml"/>' % asset(p['path'], 'favicon/favicon-gl.svg'),
+         '<link href="%s" rel="icon" type="image/svg+xml"/><link href="%s" rel="icon" type="image/webp" sizes="192x192"/><link href="%s" rel="icon" type="image/webp" sizes="512x512"/>' % (
+             asset(p['path'], 'brand/favicon.svg'), asset(p['path'], 'brand/icon-192.webp'), asset(p['path'], 'brand/icon-512.webp')),
+         '<meta content="#030a06" name="theme-color"/><meta content="%s/assets/brand/og-image.webp" property="og:image"/><meta content="%s/assets/brand/og-image.webp" name="twitter:image"/>' % (DOMAIN, DOMAIN),
          WF_STYLE, prefix(WF_HEAD_TAIL, p['path'])]
     for l in ld + extra_ld_list(extra_ld):
         s.append('<script type="application/ld+json">%s</script>' % json.dumps(l, ensure_ascii=False))
@@ -135,7 +138,7 @@ def breadcrumbs(p, by):
 
 def brand_block(frm):
     return ('<a class="brand-logo-block w-nav-brand gl-brand" href="%s" aria-label="%s home">'
-            '<span class="gl-brand-mark" aria-hidden="true"></span><span class="gl-brand-text">Grey Label <b>Forex</b></span></a>' % (href(frm, '/'), esc(BRAND)))
+            '<img class="gl-brand-logo" src="%s" width="176" height="32" alt="%s"/></a>' % (href(frm, '/'), esc(BRAND), asset(frm, 'brand/logo.svg'), esc(BRAND)))
 
 def header(frm, by):
     items = []
@@ -173,8 +176,8 @@ def footer(frm, by):
             '<input class="primary-button w-button" data-static-submit="" type="submit" value="Subscribe"/></form>'
             '</div></div></div>'
             '<div class="footer-bottom"><div class="gl-risk">Trading leveraged products such as forex and CFDs carries a high level of risk and may not be suitable for every investor. '
-            'Grey Label Forex Solution provides technology and services to brokers and does not itself offer trading accounts to the public. See the <a class="footer-inline-link" href="%s">Risk Disclosure</a>.</div>'
-            '<div class="footer-brand-block"><div class="gl-wordmark" aria-hidden="true">Grey Label Forex</div><div class="footer-copyright-bar"><div class="footer-copyright-text">© 2026 %s. All rights reserved.</div>'
+            'GreyLabelForexNet provides technology and services to brokers and does not itself offer trading accounts to the public. See the <a class="footer-inline-link" href="%s">Risk Disclosure</a>.</div>'
+            '<div class="footer-brand-block"><div class="gl-wordmark" aria-hidden="true">GreyLabelForexNet</div><div class="footer-copyright-bar"><div class="footer-copyright-text">© 2026 %s. All rights reserved.</div>'
             '<div class="footer-copyright-text"><a class="footer-inline-link" href="%s">Privacy</a> · <a class="footer-inline-link" href="%s">Terms</a> · <a class="footer-inline-link" href="%s">Sitemap</a></div></div></div></div>'
             '</div></div></footer>') % (href(frm, '/risk-disclosure/'), esc(BRAND), href(frm, '/privacy-policy/'), href(frm, '/terms-and-conditions/'), href(frm, '/sitemap/'))
 
@@ -416,7 +419,7 @@ def main():
     for sub in ('css', 'js', 'images', 'fonts'):
         for f in os.listdir(os.path.join(ROOT, 'tools', 'assets', sub)):
             if os.path.isfile(os.path.join(ROOT, 'tools', 'assets', sub, f)): shutil.copy(os.path.join(ROOT, 'tools', 'assets', sub, f), os.path.join(OUT, 'assets', sub, f))
-    shutil.copy(os.path.join(ROOT, 'tools', 'assets', 'media', 'favicon-gl.svg'), os.path.join(OUT, 'assets', 'favicon', 'favicon-gl.svg'))
+    shutil.copytree(os.path.join(ROOT, 'tools', 'assets', 'brand'), os.path.join(OUT, 'assets', 'brand'))
     for f in os.listdir(os.path.join(OUT, 'assets', 'favicon')):          # template-branded favicons are not used
         if f.endswith('.png'): os.remove(os.path.join(OUT, 'assets', 'favicon', f))
     for p in pages:
@@ -434,6 +437,10 @@ def main():
     json.dump([dict(num=p['num'], name=p['name'], path=p['path'], kind=p['kind']) for p in pages],
               open(os.path.join(ROOT, 'tools', 'pages.json'), 'w'), indent=1)
     prune_assets()
+    import slim
+    slim.SITE = OUT
+    print('slimming: unused CSS rules, head rules and files')
+    slim.css_purge(); slim.head_rules(); slim.counters(); slim.files()
     print('built', len(pages), 'pages ->', OUT)
 
 if __name__ == '__main__':

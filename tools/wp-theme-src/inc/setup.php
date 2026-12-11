@@ -33,7 +33,7 @@ function gl_setup( $replace = false ) {
 		update_option( 'show_on_front', 'page' );
 		update_option( 'page_on_front', $ids['/'] );
 	}
-	update_option( 'blogname', 'Grey Label Forex Solution' );
+	update_option( 'blogname', 'GreyLabelForexNet' );
 	update_option( 'blogdescription', 'Grey label and white label forex technology provider' );
 	update_option( 'permalink_structure', '/%postname%/' );
 	flush_rewrite_rules();
@@ -54,7 +54,7 @@ add_action( 'admin_post_gl_setup', function () {
 
 function gl_setup_page() {
 	$n = count( json_decode( file_get_contents( get_template_directory() . '/content/pages.json' ), true ) );
-	echo '<div class="wrap"><h1>Grey Label Forex Solution: Theme Setup</h1>';
+	echo '<div class="wrap"><h1>GreyLabelForexNet: Theme Setup</h1>';
 	if ( isset( $_GET['c'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		printf( '<div class="notice notice-success"><p>Done. Created %d, updated %d, kept %d. Home is the front page and permalinks use the post name.</p></div>', (int) $_GET['c'], (int) $_GET['u'], (int) $_GET['k'] ); // phpcs:ignore
 	}
