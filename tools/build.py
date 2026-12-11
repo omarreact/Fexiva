@@ -10,6 +10,7 @@ The site is generated, never hand-edited: change the content file or this script
 """
 import html as H, json, os, re, shutil, sys
 import photomap, diagrams
+from bs4 import BeautifulSoup
 from content_model import load
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -347,23 +348,45 @@ def form_html(kind):
             '</form></div></div></section>') % (
         title, kind, ''.join('<option>%s</option>' % o for o in interest), 'Send request' if kind == 'quote' else 'Send message')
 
-def sitemap_tree(frm, pages, by):
-    mains = [p for p in pages if p['kind'] == 'Main' and p['path'] != '/']
+SM_ALIAS = {'back office and admin panel': '/forex-crm/back-office/', 'kyc and compliance module': '/forex-crm/kyc/', 'trading platforms': '/trading-platforms/',
+            'fx company and license': '/forex-company-license/', 'bank and merchant account support': '/forex-company-license/bank-merchant-account/',
+            'branding and marketing': '/branding-marketing/', 'logo and brand identity': '/branding-marketing/brand-identity/',
+            'forex seo and marketing': '/branding-marketing/forex-marketing/', 'ib and affiliate marketing': '/branding-marketing/ib-marketing/',
+            'reports and analytics': '/tools-for-brokers/reports/', 'blogs and news': '/blog/', 'terms and conditions': '/terms-and-conditions/', 'sitemap': '/sitemap/',
+            'home': '/'}
+
+def sitemap_tree(frm, pages, by, secs):
+    """the writer's own groups and link labels, each linked to its page"""
+    nm = lambda t: re.sub(r'[^a-z0-9]+', ' ', t.lower()).strip()
+    inv = {nm(q['name']): q['path'] for q in pages}
     out = []
-    for m in mains:
-        kids = [p for p in pages if p['kind'] == 'Sub' and p['path'].startswith(m['path']) and p['path'] != m['path']]
-        out.append('<div class="gl-sm-col"><h3 class="heading-style-5 gl-h3"><a href="%s">%s</a></h3>%s</div>' % (
-            href(frm, m['path']), esc(m['name']),
-            ('<ul class="gl-list">%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (href(frm, k['path']), esc(k['name'])) for k in kids)) if kids else ''))
+    for sec in secs:
+        if not (sec['blocks'] and sec['blocks'][0]['t'] == 'ul'): continue
+        lis = []
+        for li in BeautifulSoup(sec['blocks'][0]['html'], 'html.parser').find_all('li'):
+            label = ' '.join(li.get_text(' ').split()); path = SM_ALIAS.get(nm(label)) or inv.get(nm(label))
+            if not path: raise SystemExit('sitemap label without page: %r' % label)
+            lis.append('<li><a href="%s">%s</a></li>' % (href(frm, path), esc(label)))
+        out.append('<div class="gl-sm-col"><h2 class="heading-style-5 gl-h3">%s</h2><ul class="gl-list">%s</ul></div>' % (esc(sec['h2']), ''.join(lis)))
     return '<section class="gl-sec gl-bg-a"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-sm-grid">%s</div></div></section>' % ''.join(out)
 
 # ---------------------------------------------------------------- hero
+def first_sentences(t, cap=190):
+    """short banner line: the opening sentence(s) of the writer's paragraph; the full text sits in the Overview section below"""
+    parts = re.split(r'(?<=[.!?])\s+(?=[A-Z])', t.strip())
+    out = parts[0]
+    if len(out) < 70 and len(parts) > 1: out += ' ' + parts[1]
+    if len(out) > cap:
+        cut = out[:cap].rsplit(' ', 1)[0].rstrip(',;:')
+        out = cut + '\u2026'
+    return out
+
 def hero_page(p, by):
     crumbs = breadcrumbs(p, by)
     bc = ''.join(('<a href="%s">%s</a><span>/</span>' % (href(p['path'], c['path']), esc(c['name']))) for c in crumbs[:-1])
     lede = ''
     for it in p['intro']:
-        if it['t'] == 'p': lede = it['html']; break
+        if it['t'] == 'p': lede = esc(first_sentences(it['text'])); break
     hero_id = (photomap.PAGES.get(path_of(p)) or (None, None))[0]
     photo = ''
     if hero_id:
@@ -426,7 +449,9 @@ def build_page(p, pages, by):
     if path == '/' and not p.get('nf'):
         full = next((i['text'] for i in p['intro'] if i['t'] == 'p'), '')
         if full: parts.append('<section class="gl-sec gl-bg-a gl-intro gl-overview"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-overview-grid"><span class="gl-overview-tag">Overview</span><div class="gl-intro-body"><p>%s</p></div></div></div></section>' % esc(full))
-    if intro_rest and path != '/':
+    if path != '/' and any(i['t'] == 'p' and len(i['text']) > 190 for i in p['intro']) and not p.get('nf'):
+        parts.append('<section class="gl-sec gl-bg-a gl-intro gl-overview"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-overview-grid"><span class="gl-overview-tag">Overview</span><div class="gl-intro-body">%s</div></div></div></section>' % prose_html(p['intro']))
+    elif intro_rest and path != '/':
         parts.append('<section class="gl-sec gl-bg-a gl-intro"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-intro-body">%s</div></div></section>' % prose_html(intro_rest))
     faq_ld = []
     n = 0
@@ -435,7 +460,7 @@ def build_page(p, pages, by):
         if path == '/sitemap/' and any(b['t'] == 'ul' for b in sec['blocks']):
             continue
         if path == '/sitemap/' and not any(b['t'] == 'ul' for b in sec['blocks']) and sec['h2'].startswith("Can't"):
-            parts.append(sitemap_tree(path, pages, by))
+            parts.append(sitemap_tree(path, pages, by, p['sections']))
         kind = classify(sec)
         vtml = vside = bgpid = None
         if not p.get('nf') and not legal and path not in ('/sitemap/', '/get-quote/', '/contact/'):
