@@ -378,24 +378,26 @@ def hero_page(p, by):
 def path_of(p): return p['path']
 
 def hero_home(p):
-    t = _tpl('index.html')
-    s = re.search(r'<section class="section_hero">.*?</section>', t, re.S).group(0)
     lede = next((i['text'] for i in p['intro'] if i['t'] == 'p'), '')
-    s = re.sub(r'(<h1[^>]*class="heading-style-1 home-hero"[^>]*>).*?(</h1>)', lambda m_: m_.group(1) + p['h1'] + m_.group(2), s, flags=re.S)
-    s = re.sub(r'(<p[^>]*class="text-size-regular text-color-white hero-text"[^>]*>).*?(</p>)', lambda m_: m_.group(1) + esc(lede) + m_.group(2), s, count=1, flags=re.S)
-    s = s.replace('href="contact.html" class="primary-button">Get started', 'href="get-quote/index.html" class="primary-button">Get a free quote')
-    s = re.sub(r'<div class="hero-stats-visual">.*?</div></div>', '', s, flags=re.S)       # fake customer avatars
-    s = s.replace('>120K<', '>2<').replace('Satisfied Users', 'Days to launch')
-    s = s.replace('$23,105.00</div></div><div class="finance-card-actions">', '2 days</div></div><div class="finance-card-actions">')
-    s = s.replace('Total Balance', 'Typical launch time')
-    for a_, b_ in (('Transfer', 'MT4'), ('Withdraw', 'MT5'), ('Top Up', 'CRM'), ('More', 'Liquidity')): s = s.replace('>%s<' % a_, '>%s<' % b_)
-    s = s.replace('>Overview<', '>Your brokerage<')
-    s = re.sub(r'<div class="finance-card-dropdown">.*?<img[^>]*>\s*</div>', '', s, flags=re.S)
-    s = s.replace('>Income<', '>Model<').replace('>Outcome<', '>Platforms<')
-    s = s.replace('<div class="finance-mini-value">$23,105.00</div>', '<div class="finance-mini-value">Grey label</div>', 1).replace('<div class="finance-mini-value">$23,105.00</div>', '<div class="finance-mini-value">MT4 + MT5</div>', 1)
-    s = s.replace('hero-image-7.webp', 'hero-image-trading.webp')
-    s = re.sub(r'alt="[^"]*"', 'alt=""', s)
-    return s
+    path = p['path']
+    pts = '0,58 14,50 28,54 42,38 56,44 70,26 84,32 100,10'
+    return (
+        '<section class="gl-home-hero"><div class="gl-hh-bg" aria-hidden="true"><span class="gl-hh-orb o1"></span><span class="gl-hh-orb o2"></span><span class="gl-hh-grid-bg"></span></div>'
+        '<div class="w-layout-blockcontainer container-main w-container"><div class="gl-hh-grid">'
+        '<div class="gl-hh-copy"><span class="gl-hh-eyebrow"><i></i>Grey label &middot; White label &middot; Turnkey</span>'
+        '<h1 class="heading-style-1 gl-hh-title">Grey Label Forex Solution <span class="gl-hh-grad">for Brokers</span></h1>'
+        '<p class="gl-hh-lede">%s</p>'
+        '<div class="gl-hh-cta"><a href="%s" class="primary-button">Get a free quote</a><a href="%s" class="gl-hh-link">See how launch works <span aria-hidden="true">&rarr;</span></a></div>'
+        '<ul class="gl-hh-stats"><li><b>2 days</b><span>Typical launch</span></li><li><b>MT4 + MT5</b><span>Branded platforms</span></li><li><b>A-book + B-book</b><span>Liquidity routing</span></li></ul></div>'
+        '<div class="gl-hh-visual"><span class="gl-hh-ring" aria-hidden="true"></span>'
+        '<figure class="gl-hh-photo"><img src="%s" width="1000" height="750" alt="%s" fetchpriority="high" decoding="async"/></figure>'
+        '<div class="gl-hh-card c-market"><div class="gl-hh-row"><span>EUR / USD</span><em>Live</em></div><strong>1.0842</strong>'
+        '<svg viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true"><polyline class="gl-hh-spark" points="%s"/></svg><small>Illustrative</small></div>'
+        '<div class="gl-hh-card c-launch"><span>Typical launch time</span><strong>2 days</strong><div class="gl-hh-bar"><i></i></div></div>'
+        '<div class="gl-hh-card c-chips"><span>MT4</span><span>MT5</span><span>CRM</span><span>Liquidity</span></div>'
+        '</div></div></div></section>') % (
+            esc(lede), href(path, '/get-quote/'), href(path, '/forex-broker-turnkey/how-it-works/'),
+            asset(path, 'images/photos/p12955791-hero.webp'), esc(photomap.ALT[12955791]), pts)
 
 # ---------------------------------------------------------------- page assembly
 def build_page(p, pages, by):
