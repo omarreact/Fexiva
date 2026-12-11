@@ -1,5 +1,24 @@
 (()=>{'use strict';
+function norm(u){return u.pathname.replace(/index\.html$/,'').replace(/\/+$/,'')||'/'}
+function markCurrent(){
+ const here=norm(location);
+ document.querySelectorAll('a.w--current,a[aria-current="page"]').forEach(a=>{
+  if(norm(a)!==here&&!a.closest('.gl-crumbs')){a.classList.remove('w--current');a.removeAttribute('aria-current')}});
+ document.querySelectorAll('.nav-link-item[href],.footer-link[href]').forEach(a=>{if(norm(a)===here){a.classList.add('w--current');a.setAttribute('aria-current','page')}});
+}
+function faq(){
+ document.querySelectorAll('.faq-item').forEach(it=>{
+  const a=it.querySelector('.faq-answer'),q=it.querySelector('.faq-content'); if(!a||!q) return;
+  a.style.height='0px'; it.setAttribute('role','button'); it.setAttribute('tabindex','0'); it.setAttribute('aria-expanded','false');
+  const set=o=>{it.classList.toggle('is-open',o);it.setAttribute('aria-expanded',String(o));
+   if(o){a.style.height=a.scrollHeight+'px';setTimeout(()=>{if(it.classList.contains('is-open'))a.style.height='auto'},320)}
+   else{a.style.height=a.scrollHeight+'px';requestAnimationFrame(()=>requestAnimationFrame(()=>{a.style.height='0px'}))}};
+  it.addEventListener('click',e=>{if(e.target.closest('a'))return;set(!it.classList.contains('is-open'))});
+  it.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set(!it.classList.contains('is-open'))}});
+ });
+}
 function init(){
+ faq(); markCurrent(); window.Webflow=window.Webflow||[]; window.Webflow.push(markCurrent); setTimeout(markCurrent,800);
  document.querySelectorAll('.gl-dropdown').forEach(d=>{
   const t=d.querySelector('.gl-drop-toggle'); if(!t) return;
   t.addEventListener('click',e=>{e.preventDefault();const o=!d.classList.contains('is-open');
@@ -13,8 +32,11 @@ function init(){
  document.querySelectorAll('form[data-static-form]').forEach(f=>{
   f.addEventListener('submit',e=>{e.preventDefault();let ok=true;
    f.querySelectorAll('[required]').forEach(i=>{const bad=!i.value.trim()||(i.type==='email'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value));i.classList.toggle('is-invalid',bad);if(bad)ok=false});
-   if(!ok){e.stopPropagation();f.querySelector('.is-invalid')?.focus();return}
-   /* valid: the template's static-form handler shows the not-connected notice; nothing is sent */
+   if(!ok){f.querySelector('.is-invalid')?.focus();return}
+   /* nothing is sent: the form is not connected to a mail service yet */
+   let n=f.parentNode.querySelector('.gl-form-note');
+   if(!n){n=document.createElement('div');n.className='gl-form-note';n.setAttribute('role','status');f.after(n)}
+   n.textContent='Thanks. This form is not connected to a mail service yet, so nothing was sent. Please email us or use the contact details on the Contact page.';
   });
  });
 }

@@ -1,28 +1,20 @@
-# Grey Label Forex Solution - website (greylabelforex.net)
+# Grey Label Forex Solution - website and WordPress theme
 
-58-page static HTML site built from `greylabelforex.net.docx` on the Fexiva design, plus a generated WordPress block theme.
+58 pages of greylabelforex.net content on the Fexiva **Webflow export** (its own CSS, Webflow runtime, GSAP, Lenis and fonts).
 
-## The HTML site
-Open `index.html`, or double-click `start.bat` (needs Node.js) to serve it on your network. No build step is needed to view or upload it; upload the whole folder to any static host or cPanel `public_html`.
-Pages live at the URLs from the content file (`/about-us/why-choose-us/` is `about-us/why-choose-us/index.html`). Links are relative, so it also works from `file://`.
+## Folders
+- `index.html` and one folder per page (`about-us/why-choose-us/index.html` ...) - the finished HTML site. Links are relative, so it also opens from a plain folder.
+- `assets/` - `css/` (style.css is the Webflow export, content.css is our additions), `js/` and `vendor/` (Webflow runtime, jQuery, GSAP, Lenis), `fonts/`, `images/`, `icons/`, `favicon/`. Nothing is loaded from an outside site.
+- `wordpress-theme/greylabelforex.zip` - WordPress block theme. Appearance > Themes > Add New > Upload, activate, then Appearance > Theme Setup creates the 58 pages.
+- `tools/` - the generator. The site and the theme are generated: change the content or the script, then rebuild.
+  - `python tools/build.py` writes `./site/` (reads `tools/content/content.html`, uses the Webflow export in `tools/template/`)
+  - `python tools/wp_theme.py` writes `./wordpress-theme/` (run build.py first)
+  - `python tools/check_content.py` confirms all content text is on the pages
+  - `python tools/verify_site.py` checks every page in a browser (set `GL_URL`, needs Playwright)
+  - needs Python 3 with `beautifulsoup4` and `lxml`
 
-## WordPress theme
-`wordpress-theme/greylabelforex.zip`
-1. Appearance > Themes > Add New > Upload Theme, install and activate.
-2. Appearance > Theme Setup > "Create / update pages". It creates the 58 pages at the same URLs, sets Home as the front page and permalinks to "Post name".
-Every heading, paragraph, button and image is its own editable block. Per-page title, description, Open Graph and JSON-LD come from the theme.
-
-## Rebuild after a content change
-```
-pandoc tools/content/greylabelforex.net.docx -t html --wrap=none -o tools/content/content.html
-python3 tools/build.py        # writes site/
-python3 tools/wp_theme.py     # writes wordpress-theme/greylabelforex + .zip
-python3 tools/wp_compare.py   # optional: compare a running WordPress against site/
-```
-Needs Python 3 with `beautifulsoup4` and `lxml`. The site and the theme are generated: edit the content file or the scripts, not the output.
-
-## Known limits
-- Contact, quote and newsletter forms validate in the browser but are not connected to any service. Nothing is sent.
-- The home hero phone image is the template's banking-app photo. Swap `assets/media/hero_image_7-1gv1zyg.webp`.
-- Brand is a text wordmark ("Grey Label Forex"); replace it with the real logo in `build.py` (`brand_block`).
-- Template-only pages (style guide, licences, changelog, demo integrations, blog demo) are not part of this site.
+## Notes
+- The forms (quote, contact, newsletter) check the fields and show a "not connected" notice. Nothing is sent until a mail service is wired in.
+- The phone picture in the home hero is an illustration made for this site (sample quotes, not live prices).
+- The logo is a text wordmark, "Grey Label Forex". Replace it in `build.py` (`brand_block`) when a logo exists.
+- Preview locally: double-click `start.bat` (needs Node.js) or run `python -m http.server` in this folder.

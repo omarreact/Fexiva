@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Fexiva - Local Network Server
+title Grey Label Forex - Local Server
 cd /d "%~dp0"
 if not exist index.html (
   echo ERROR: index.html not found. Keep this launcher in the website root.
@@ -14,7 +14,7 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo Fexiva - Local Network Server
+echo Grey Label Forex - Local Server
 echo Local URL: http://localhost:8080
 echo Network IPv4 addresses:
 ipconfig | findstr /i "IPv4"

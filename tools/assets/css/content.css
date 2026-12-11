@@ -1,3 +1,11 @@
+/* self-hosted body font (replaces the Google Fonts loader) */
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:200;font-display:swap;src:url("../fonts/plus-jakarta-sans-200.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:300;font-display:swap;src:url("../fonts/plus-jakarta-sans-300.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/plus-jakarta-sans-400.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/plus-jakarta-sans-500.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/plus-jakarta-sans-600.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/plus-jakarta-sans-700.woff2") format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:800;font-display:swap;src:url("../fonts/plus-jakarta-sans-800.woff2") format("woff2")}
 /* Grey Label Forex - additions on top of the Fexiva template stylesheet */
 .gl-skip{position:absolute;left:-999px;top:0;background:#29ffd4;color:#0b110d;padding:.6rem 1rem;z-index:1000;border-radius:0 0 .5rem 0}
 .gl-skip:focus{left:0}
@@ -24,9 +32,9 @@
 .gl-cta-buttons{margin-top:0}
 .section_utility-hero .is-hero-text{max-width:46rem}
 /* sections */
-.gl-sec{padding-top:var(--_sizes---spacers--spacer-4xl,5rem);padding-bottom:var(--_sizes---spacers--spacer-4xl,5rem);position:relative}
-.gl-bg-a{background-color:var(--_color---background-color--bg-color-dark,#06100b)}
-.gl-bg-b{background-color:var(--_color---background-color--bg-color-secondary,#0b110d)}
+.gl-sec{padding-top:var(--spacers--spacer-4xl,5rem);padding-bottom:var(--spacers--spacer-4xl,5rem);position:relative}
+.gl-bg-a{background-color:var(--_color-picker---background-color--bg-color-dark,#06100b)}
+.gl-bg-b{background-color:var(--_color-picker---background-color--bg-color-secondary,#0b110d)}
 .gl-intro-body{max-width:52rem}
 .gl-intro-body p+p,.gl-prose-body p+p{margin-top:1.1rem}
 .gl-prose-grid{display:grid;grid-template-columns:5fr 7fr;gap:3rem;align-items:start}
@@ -35,7 +43,7 @@
 .gl-prose-body>*+*{margin-top:1.1rem}
 .gl-prose-body strong,.gl-lead strong,.gl-after strong{color:#fff;font-weight:600}
 .gl-h3{margin-top:2rem !important;color:#fff}
-.gl-list{margin:0;padding-left:1.2rem;color:var(--_color---text-color--body-text-color,#9aa5a0);line-height:1.7}
+.gl-list{margin:0;padding-left:1.2rem;color:var(--_color-picker---text-color--body-text-color,#9aa5a0);line-height:1.7}
 .gl-list li{margin:.35rem 0;padding-left:.2rem}.gl-list li::marker{color:#29ffd4}
 .gl-list a{color:#29ffd4}
 .gl-lead,.gl-after{max-width:50rem;margin:1.5rem auto 0;text-align:center}.gl-after{margin-top:2rem;text-align:left}
@@ -85,3 +93,44 @@
 .nav-content-block .gl-brand{margin-right:1.5rem}
 .gl-prose-body .text-size-regular,.gl-lead .text-size-regular,.gl-after .text-size-regular,.gl-intro-body .text-size-regular{font-size:1.06rem;line-height:1.75;color:#b9c4bf}
 .gl-form-card .text-size-regular{color:#b9c4bf}
+
+/* ---- Webflow-export additions ---- */
+.section_utility-hero{padding-top:11.4rem;padding-bottom:var(--spacers--spacer-4xl,5rem);background-color:var(--_color-picker---background-color--bg-color-dark);position:relative;overflow:hidden}
+.gl-hero-inner{position:relative;z-index:1;max-width:56rem;display:flex;flex-direction:column;align-items:flex-start}
+.section_utility-hero .heading-style-1.is-page-hero{max-width:none;margin:0 0 1.25rem}
+.section_utility-hero .is-hero-text{margin:0;max-width:46rem}
+@media (max-width:991px){.section_utility-hero{padding-top:8rem;padding-bottom:3rem}}
+.gl-form-note{margin-top:1rem;padding:.9rem 1rem;border-radius:.7rem;background:rgba(255,169,31,.12);border:1px solid rgba(255,169,31,.35);color:#ffe2b0;font-size:.92rem}
+.gl-sec .section-eyebrow-text{letter-spacing:.04em}
+/* nav: room for 7 items + button */
+.nav-content-block{max-width:68rem}
+@media (max-width:991px){.nav-content-block{max-width:none}}
+/* cards: left aligned, last row centred */
+.gl-card-grid{display:flex;flex-wrap:wrap;justify-content:center}
+.gl-card-grid>.feature-card{flex:0 0 calc((100% - 2*var(--spacers--spacer-sm))/3);justify-content:flex-start;align-items:flex-start;text-align:left;min-height:0}
+.gl-card-grid.is-2>.feature-card{flex-basis:calc((100% - var(--spacers--spacer-sm))/2)}
+.gl-card-grid.is-4>.feature-card{flex-basis:calc((100% - 3*var(--spacers--spacer-sm))/4)}
+.gl-card-grid .feature-card-text{align-items:flex-start}
+.gl-card-grid .feature-card{grid-row-gap:var(--spacers--spacer-sm);grid-column-gap:var(--spacers--spacer-sm)}
+@media (max-width:991px){.gl-card-grid>.feature-card,.gl-card-grid.is-4>.feature-card{flex-basis:calc((100% - var(--spacers--spacer-sm))/2)}}
+@media (max-width:640px){.gl-card-grid>.feature-card,.gl-card-grid.is-2>.feature-card,.gl-card-grid.is-4>.feature-card{flex-basis:100%}}
+/* short prose sections */
+.gl-sec.gl-short{padding-top:3.5rem;padding-bottom:3.5rem}
+/* cta without the phone image: text left, buttons right */
+.gl-cta-card{min-height:0;padding:var(--spacers--spacer-3xl)}
+.gl-cta-card .cta-content{max-width:none;width:100%;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.gl-cta-card .cta-text-block{max-width:42rem}
+@media (max-width:767px){.gl-cta-card{padding:var(--spacers--spacer-xl) var(--spacers--spacer-sm)}.gl-cta-card .cta-content{flex-direction:column;align-items:flex-start}}
+/* footer bottom */
+.section_footer .footer-bottom{flex-direction:column}
+.gl-risk{max-width:none}
+/* faq accordion (the export drives this with Webflow interactions we do not carry over) */
+.faq-answer{transition:height .3s ease}
+.faq-item[role=button]{cursor:pointer}
+.faq-item[role=button]:focus-visible{outline:2px solid #29ffd4;outline-offset:2px;border-radius:.75rem}
+.faq-item.is-open .faq-plus-bar.is-vertical{transform:translate(-50%,-50%) rotate(0deg)}
+/* mobile safety */
+.gl-prose-grid>*{min-width:0}
+@media (max-width:991px){.gl-prose-grid{grid-template-columns:minmax(0,1fr)}}
+.gl-prose-head .heading-style-2,.gl-hero-inner h1{overflow-wrap:break-word}
+@media (max-width:1199px){.nav-link-block{gap:.15rem}.nav-content-block .nav-link-item{padding-left:.55rem;padding-right:.55rem}.gl-brand-text{font-size:1.02rem}.nav-content-block .gl-brand{margin-right:.5rem}}

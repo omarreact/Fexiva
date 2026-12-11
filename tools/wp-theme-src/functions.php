@@ -86,9 +86,20 @@ add_action( 'wp_enqueue_scripts', function () {
 	$u = get_template_directory_uri();
 	wp_enqueue_style( 'gl-style', $u . '/assets/css/style.css', array(), GL_THEME_VERSION );
 	wp_enqueue_style( 'gl-content', $u . '/assets/css/content.css', array( 'gl-style' ), GL_THEME_VERSION );
-	wp_enqueue_script( 'gl-script', $u . '/assets/js/script.js', array(), GL_THEME_VERSION, true );
-	wp_enqueue_script( 'gl-content', $u . '/assets/js/content.js', array( 'gl-script' ), GL_THEME_VERSION, true );
 }, 5 );
+
+/* Webflow runtime: the export's hidden-until-animated rules in <head>, and its scripts (jQuery, Webflow chunks,
+   GSAP, Lenis, counters, our content.js) printed in the page's own order at the end of <body>. */
+function gl_wf_file( $name ) {
+	$f = get_template_directory() . '/inc/' . $name;
+	return file_exists( $f ) ? str_replace( '@@THEME@@', get_template_directory_uri(), file_get_contents( $f ) ) : '';
+}
+add_action( 'wp_head', function () {
+	echo gl_wf_file( 'wf-head.html' ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+}, 3 );
+add_action( 'wp_footer', function () {
+	echo gl_wf_file( is_front_page() ? 'wf-tail-home.html' : 'wf-tail-inner.html' ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+}, 20 );
 
 add_action( 'wp_enqueue_scripts', function () {
 	foreach ( array( 'wp-block-library', 'wp-block-library-theme', 'global-styles', 'classic-theme-styles', 'core-block-supports' ) as $h ) {

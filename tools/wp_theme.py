@@ -124,6 +124,19 @@ def main():
     open(os.path.join(OUT, 'parts', 'header.html'), 'w', encoding='utf-8').write(convert(skip, '') + '\n' + convert(header, ''))
     open(os.path.join(OUT, 'parts', 'footer.html'), 'w', encoding='utf-8').write(convert(footer, ''))
 
+    # Webflow runtime pieces that live outside <main>: head rules + script tails (home and inner variants)
+    def theme_urls(x): return re.sub(r'(?:\.\./)*assets/', '@@THEME@@/assets/', x)
+    def tail_of(path):
+        h = open(path, encoding='utf-8').read()
+        t = h[h.rfind('</footer>') + len('</footer>'):h.rfind('</body>')]
+        return theme_urls(re.sub(r'^\s*</div>', '', t))
+    hh = open(os.path.join(SITE, 'index.html'), encoding='utf-8').read()
+    head_bits = re.search(r'<style>.*?</style>', hh, re.S).group(0) + re.search(r'<script type="text/javascript">!function\(o,c\).*?</script>', hh, re.S).group(0)
+    os.makedirs(os.path.join(OUT, 'inc'), exist_ok=True)
+    open(os.path.join(OUT, 'inc', 'wf-head.html'), 'w', encoding='utf-8').write(head_bits)
+    open(os.path.join(OUT, 'inc', 'wf-tail-home.html'), 'w', encoding='utf-8').write(tail_of(os.path.join(SITE, 'index.html')))
+    open(os.path.join(OUT, 'inc', 'wf-tail-inner.html'), 'w', encoding='utf-8').write(tail_of(os.path.join(SITE, 'pricing', 'index.html')))
+
     seo, plist, nblocks = {}, [], 0
     for i, p in enumerate(pages):
         path = p['path']; d = path.strip('/')

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the greylabelforex.net HTML site from the content docx, using the Fexiva template.
+"""Build the greylabelforex.net HTML site from the content docx, using the Fexiva Webflow export (raw export: Webflow CSS, runtime, GSAP, Lenis).
 
     python tools/build.py            # writes ./site/
 
@@ -59,8 +59,24 @@ def icon(i):
     return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" '
             'stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">%s</svg>' % ICONS[i % len(ICONS)])
 
-def fix_links(htmlstr, frm, pages_by_path):
-    return htmlstr
+def _tpl(name): return open(os.path.join(TEMPLATE, name), encoding='utf-8').read()
+
+def _chunks():
+    """Pull the Webflow head extras and the script tails out of the pristine export pages."""
+    pr = _tpl('pricing.html'); ix = _tpl('index.html')
+    style = re.search(r'<style>.*?</style>', pr, re.S).group(0)
+    k = pr.find('</style>') + len('</style>')
+    head_tail = re.sub(r'<link href="assets/favicon/[^>]*>', '', pr[k:pr.find('</head>')])
+    head_tail = re.sub(r'<link href="https://fonts\.g[^>]*>', '', head_tail)                       # Google Fonts preconnects
+    head_tail = re.sub(r'<script src="assets/vendor/webfont/webfont\.js"[^>]*></script>', '', head_tail)
+    head_tail = re.sub(r'<script type="text/javascript">WebFont\.load\(.*?</script>', '', head_tail, flags=re.S)
+    tail = lambda h: re.sub(r'^\s*</div>', '', h[h.rfind('</footer>') + len('</footer>'):h.rfind('</body>')])   # page-wrapper is closed by build_page
+    return style, head_tail, tail(pr), tail(ix)
+WF_STYLE, WF_HEAD_TAIL, TAIL_INNER, TAIL_HOME = _chunks()
+
+def prefix(chunk, frm):
+    """Re-root assets/ references for a page at depth N."""
+    return re.sub(r'((?:href|src)=")assets/', lambda m: m.group(1) + '../' * depth(frm) + 'assets/', chunk)
 
 # ---------------------------------------------------------------- shared chrome
 def head(page, pages_by_path, extra_ld=''):
@@ -87,7 +103,7 @@ def head(page, pages_by_path, extra_ld=''):
         ld.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': i + 1, 'name': c['name'], 'item': DOMAIN + c['path']} for i, c in enumerate(crumbs)]})
     robots = 'noindex' if p['path'] == '/sitemap/' else 'index,follow'
-    s = ['<!DOCTYPE html>\n<html class="" lang="en"><head><meta charset="utf-8"/>',
+    s = ['<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"/>',
          '<title>%s</title>' % esc(full),
          '<meta content="%s" name="description"/>' % esc(desc),
          '<meta content="%s" name="keywords"/>' % esc(p['keywords']),
@@ -97,8 +113,9 @@ def head(page, pages_by_path, extra_ld=''):
          '<meta content="website" property="og:type"/><meta content="%s" property="og:url"/><meta content="%s" property="og:site_name"/>' % (canon, esc(BRAND)),
          '<meta content="summary_large_image" name="twitter:card"/><meta content="%s" name="twitter:title"/><meta content="%s" name="twitter:description"/>' % (esc(full), esc(desc)),
          '<meta content="width=device-width, initial-scale=1" name="viewport"/>',
-         '<link href="%s" rel="stylesheet"/><link href="%s" rel="stylesheet"/>' % (css, css2),
-         '<link href="%s" rel="icon" type="image/svg+xml"/>' % asset(p['path'], 'media/favicon-gl.svg')]
+         '<link href="%s" rel="stylesheet" type="text/css"/><link href="%s" rel="stylesheet" type="text/css"/>' % (css, css2),
+         '<link href="%s" rel="icon" type="image/svg+xml"/>' % asset(p['path'], 'favicon/favicon-gl.svg'),
+         WF_STYLE, prefix(WF_HEAD_TAIL, p['path'])]
     for l in ld + extra_ld_list(extra_ld):
         s.append('<script type="application/ld+json">%s</script>' % json.dumps(l, ensure_ascii=False))
     s.append('</head>')
@@ -151,10 +168,10 @@ def footer(frm, by):
     return ('<footer class="section_footer"><div class="footer-glow"></div><div class="w-layout-blockcontainer container-main w-container"><div class="footer-main">'
             '<div class="footer-top"><div class="footer-link-columns gl-footer-cols">' + cols + '</div><div class="footer-divider"></div>'
             '<div class="footer-newsletter"><div class="footer-newsletter-title">Get new broker guides by email</div>'
-            '<div class="footer-form w-form"><form action="#" class="footer-form" data-name="Newsletter Form" data-static-form="" method="post" novalidate>'
+            '<div class="footer-form"><form action="#" class="footer-form" data-name="Newsletter Form" data-static-form="" method="post" novalidate>'
             '<input aria-label="Email address" class="footer-input w-input" data-name="Email" maxlength="256" name="Email" placeholder="Enter your email address" required="" type="email"/>'
             '<input class="primary-button w-button" data-static-submit="" type="submit" value="Subscribe"/></form>'
-            '<div class="w-form-done"><div>Thank you! Your submission has been received.</div></div></div></div></div>'
+            '</div></div></div>'
             '<div class="footer-bottom"><div class="gl-risk">Trading leveraged products such as forex and CFDs carries a high level of risk and may not be suitable for every investor. '
             'Grey Label Forex Solution provides technology and services to brokers and does not itself offer trading accounts to the public. See the <a class="footer-inline-link" href="%s">Risk Disclosure</a>.</div>'
             '<div class="footer-brand-block"><div class="gl-wordmark" aria-hidden="true">Grey Label Forex</div><div class="footer-copyright-bar"><div class="footer-copyright-text">© 2026 %s. All rights reserved.</div>'
@@ -200,6 +217,7 @@ def render_section(sec, idx, bg):
     lead = [b for b in sec['blocks'] if b['t'] != 'h3' and sec['blocks'].index(b) < (sec['blocks'].index(h3s[0]) if h3s else 0)]
     rest = [b for b in sec['blocks'] if b not in lead and b['t'] != 'h3']
     cls = 'gl-sec ' + ('gl-bg-a' if bg == 0 else 'gl-bg-b')
+    if kind == 'prose' and sum(len(x.get('text', '')) for x in sec['blocks']) < 520 and all(x['t'] == 'p' for x in sec['blocks']): cls += ' gl-short'
     if kind == 'cards':
         cards = ''.join(
             '<div class="feature-card" %s><div class="feature-card-icon">%s</div><div class="feature-card-text"><h3 class="feature-card-title">%s</h3>'
@@ -282,34 +300,37 @@ def hero_page(p, by):
     lede = ''
     for it in p['intro']:
         if it['t'] == 'p': lede = it['html']; break
-    return ('<section class="section_utility-hero"><div class="w-layout-blockcontainer container-main page-hero-content w-container"><div class="section-header">'
-            '<nav class="gl-crumbs" aria-label="Breadcrumb">%s<span aria-current="page">%s</span></nav>'
-            '<div class="section-eyebrow" page-load-1=""><div class="section-eyebrow-dot"></div><div class="section-eyebrow-text">%s</div></div>'
-            '<h1 class="heading-style-1 is-page-hero" hero-title="">%s</h1><p class="text-size-large text-color-white is-hero-text" page-load-3="">%s</p>'
-            '<div class="gl-hero-buttons" page-load-4=""><a class="primary-button" href="%s">Get a free quote</a><a class="secondary-button" href="%s">Talk to our team</a></div>'
-            '</div></div></section>') % (bc, esc(p['name']), esc(p['name']), p['h1'], lede, href(p['path'], '/get-quote/'), href(p['path'], '/contact/'))
+    return ('<section class="section_utility-hero"><div class="hero-glow"></div><div class="w-layout-blockcontainer container-main w-container"><div class="gl-hero-inner">'
+            '<nav class="gl-crumbs" aria-label="Breadcrumb" page-load-1="">%s<span aria-current="page">%s</span></nav>'
+            '<h1 class="heading-style-1 is-page-hero" hero-title="">%s</h1><p class="text-size-large text-color-white is-hero-text" page-load-2="">%s</p>'
+            '<div class="gl-hero-buttons" page-load-3=""><a class="primary-button" href="%s">Get a free quote</a><a class="secondary-button" href="%s">Talk to our team</a></div>'
+            '</div></div></section>') % (bc, esc(p['name']), p['h1'], lede, href(p['path'], '/get-quote/'), href(p['path'], '/contact/'))
 
 def hero_home(p):
-    t = open(os.path.join(TEMPLATE, 'index.html'), encoding='utf-8').read()
-    m = re.search(r'<section class="section_hero">.*?</section>', t, re.S)
-    s = m.group(0)
+    t = _tpl('index.html')
+    s = re.search(r'<section class="section_hero">.*?</section>', t, re.S).group(0)
     lede = next((i['text'] for i in p['intro'] if i['t'] == 'p'), '')
-    s = re.sub(r'(<h1 class="heading-style-1 home-hero" hero-title="">).*?(</h1>)', lambda m_: m_.group(1) + p['h1'] + m_.group(2), s, flags=re.S)
-    s = re.sub(r'(<p class="text-size-regular text-color-white hero-text"[^>]*>).*?(</p>)', lambda m_: m_.group(1) + esc(lede) + m_.group(2), s, count=1, flags=re.S)
-    s = s.replace('href="inner-pages/contact.html">Get started', 'href="get-quote/index.html">Get a free quote')
-    s = s.replace('Plan your brokerage', 'Plan your brokerage')
-    s = s.replace('$23,105.00', '2 days').replace('Account status', 'Typical launch').replace('Trading activity', 'Platforms')
-    s = s.replace('>Available<', '>MT4 and MT5<').replace('Platform Choices', 'Platform choices')
-    s = s.replace('Hand holding a phone showing the Fexiva finance dashboard', 'Trader using a mobile trading dashboard')
-    s = s.replace('Portrait of a Fexiva customer', 'Portrait of a broker client')
-    s = s.replace('src="assets/', 'src="assets/')
+    s = re.sub(r'(<h1[^>]*class="heading-style-1 home-hero"[^>]*>).*?(</h1>)', lambda m_: m_.group(1) + p['h1'] + m_.group(2), s, flags=re.S)
+    s = re.sub(r'(<p[^>]*class="text-size-regular text-color-white hero-text"[^>]*>).*?(</p>)', lambda m_: m_.group(1) + esc(lede) + m_.group(2), s, count=1, flags=re.S)
+    s = s.replace('href="contact.html" class="primary-button">Get started', 'href="get-quote/index.html" class="primary-button">Get a free quote')
+    s = re.sub(r'<div class="hero-stats-visual">.*?</div></div>', '', s, flags=re.S)       # fake customer avatars
+    s = s.replace('>120K<', '>2<').replace('Satisfied Users', 'Days to launch')
+    s = s.replace('$23,105.00</div></div><div class="finance-card-actions">', '2 days</div></div><div class="finance-card-actions">')
+    s = s.replace('Total Balance', 'Typical launch time')
+    for a_, b_ in (('Transfer', 'MT4'), ('Withdraw', 'MT5'), ('Top Up', 'CRM'), ('More', 'Liquidity')): s = s.replace('>%s<' % a_, '>%s<' % b_)
+    s = s.replace('>Overview<', '>Your brokerage<')
+    s = re.sub(r'<div class="finance-card-dropdown">.*?<img[^>]*>\s*</div>', '', s, flags=re.S)
+    s = s.replace('>Income<', '>Model<').replace('>Outcome<', '>Platforms<')
+    s = s.replace('<div class="finance-mini-value">$23,105.00</div>', '<div class="finance-mini-value">Grey label</div>', 1).replace('<div class="finance-mini-value">$23,105.00</div>', '<div class="finance-mini-value">MT4 + MT5</div>', 1)
+    s = s.replace('hero-image-7.webp', 'hero-image-trading.webp')
+    s = re.sub(r'alt="[^"]*"', 'alt=""', s)
     return s
 
 # ---------------------------------------------------------------- page assembly
 def build_page(p, pages, by):
     path = p['path']
     parts = []
-    parts.append(hero_home(p) if path == '/' else hero_page(p, by))
+    parts.append(hero_home(p) if (path == '/' and not p.get('nf')) else hero_page(p, by))
     extra = []
     if path in ('/get-quote/', '/contact/'):
         parts.append(form_html('quote' if path == '/get-quote/' else 'contact'))
@@ -358,10 +379,30 @@ def build_page(p, pages, by):
             parts.append(cta(path, 'Ready to launch your brokerage?', 'Tell us your markets, timeline and budget and we will show you the setup that fits.'))
     if faq_ld:
         extra.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': faq_ld[:40]})
+    tail = TAIL_HOME if path == '/' else TAIL_INNER
     doc = (head(p, by, extra) + '<body><div class="page-wrapper"><a class="gl-skip" href="#main">Skip to content</a>' + header(path, by) +
-           '<main class="main-wrapper" id="main">' + ''.join(parts) + '</main>' + footer(path, by) + '</div>'
-           '<script src="%s"></script><script src="%s"></script></body></html>' % (asset(path, 'js/script.js'), asset(path, 'js/content.js')))
+           '<main class="main-wrapper" id="main">' + ''.join(parts) + '</main>' + footer(path, by) + '</div>' +
+           prefix(tail, path) + '<script src="%s"></script></body></html>' % asset(path, 'js/content.js'))
     return doc
+
+def prune_assets():
+    """Drop template files nothing in the built site refers to (Fexiva-only photos, avatars, CMS images)."""
+    text = ''
+    for root, _, fs in os.walk(OUT):
+        for f in fs:
+            if f.endswith(('.html', '.css', '.js', '.xml')) and 'vendor' not in root:
+                text += open(os.path.join(root, f), encoding='utf-8', errors='ignore').read()
+    n = 0
+    for sub in ('images', 'icons', 'fonts', 'favicon'):
+        for root, _, fs in os.walk(os.path.join(OUT, 'assets', sub)):
+            for f in fs:
+                if f not in text:
+                    os.remove(os.path.join(root, f)); n += 1
+    for root, dirs, _ in os.walk(os.path.join(OUT, 'assets'), topdown=False):
+        for d in dirs:
+            dp = os.path.join(root, d)
+            if not os.listdir(dp): os.rmdir(dp)
+    print('pruned', n, 'unused template files')
 
 def main():
     pages = load()
@@ -370,15 +411,19 @@ def main():
     if os.path.exists(OUT): shutil.rmtree(OUT)
     os.makedirs(OUT)
     shutil.copytree(os.path.join(TEMPLATE, 'assets'), os.path.join(OUT, 'assets'))
-    for sub in ('css', 'js'):
+    shutil.rmtree(os.path.join(OUT, 'assets', 'lottie'), ignore_errors=True)
+    shutil.rmtree(os.path.join(OUT, 'assets', 'vendor', 'webfont'), ignore_errors=True)
+    for sub in ('css', 'js', 'images', 'fonts'):
         for f in os.listdir(os.path.join(ROOT, 'tools', 'assets', sub)):
-            shutil.copy(os.path.join(ROOT, 'tools', 'assets', sub, f), os.path.join(OUT, 'assets', sub, f))
-    shutil.copy(os.path.join(ROOT, 'tools', 'assets', 'media', 'favicon-gl.svg'), os.path.join(OUT, 'assets', 'media', 'favicon-gl.svg'))
+            if os.path.isfile(os.path.join(ROOT, 'tools', 'assets', sub, f)): shutil.copy(os.path.join(ROOT, 'tools', 'assets', sub, f), os.path.join(OUT, 'assets', sub, f))
+    shutil.copy(os.path.join(ROOT, 'tools', 'assets', 'media', 'favicon-gl.svg'), os.path.join(OUT, 'assets', 'favicon', 'favicon-gl.svg'))
+    for f in os.listdir(os.path.join(OUT, 'assets', 'favicon')):          # template-branded favicons are not used
+        if f.endswith('.png'): os.remove(os.path.join(OUT, 'assets', 'favicon', f))
     for p in pages:
         d = os.path.join(OUT, dir_of(p['path']))
         os.makedirs(d, exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(build_page(p, pages, by))
-    nf = dict(num=0, kind='Main', name='Page not found', path='/', keywords='', h1='Page not found', sections=[],
+    nf = dict(nf=True, num=0, kind='Main', name='Page not found', path='/', keywords='', h1='Page not found', sections=[],
               intro=[dict(t='p', html='The page you are looking for does not exist or has moved. Use the menu above, or go back to the home page or the sitemap.', text='The page you are looking for does not exist or has moved. Use the menu above, or go back to the home page or the sitemap.')])
     doc = build_page(nf, pages, by).replace('content="index,follow"', 'content="noindex"').replace('<link href="https://www.greylabelforex.net/" rel="canonical"/>', '')
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(doc)
@@ -388,6 +433,7 @@ def main():
     open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n' % DOMAIN)
     json.dump([dict(num=p['num'], name=p['name'], path=p['path'], kind=p['kind']) for p in pages],
               open(os.path.join(ROOT, 'tools', 'pages.json'), 'w'), indent=1)
+    prune_assets()
     print('built', len(pages), 'pages ->', OUT)
 
 if __name__ == '__main__':
