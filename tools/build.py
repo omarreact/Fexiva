@@ -377,6 +377,11 @@ def hero_page(p, by):
 
 def path_of(p): return p['path']
 
+def short_lede(t):
+    """one short sentence for the banner, taken from the writer's paragraph; the full paragraph sits in the section below"""
+    m = re.search(r'You get (.*?), so your brokerage', t)
+    return ('Get ' + m.group(1) + '.') if m else t.split('. ')[0] + '.'
+
 def hero_home(p):
     lede = next((i['text'] for i in p['intro'] if i['t'] == 'p'), '')
     path = p['path']
@@ -396,7 +401,7 @@ def hero_home(p):
         '<div class="gl-hh-card c-launch"><span>Typical launch time</span><strong>2 days</strong><div class="gl-hh-bar"><i></i></div></div>'
         '<div class="gl-hh-card c-chips"><span>MT4</span><span>MT5</span><span>CRM</span><span>Liquidity</span></div>'
         '</div></div></div></section>') % (
-            esc(lede), href(path, '/get-quote/'), href(path, '/forex-broker-turnkey/how-it-works/'),
+            esc(short_lede(lede)), href(path, '/get-quote/'), href(path, '/forex-broker-turnkey/how-it-works/'),
             asset(path, 'images/photos/p12955791-hero.webp'), esc(photomap.ALT[12955791]), pts)
 
 # ---------------------------------------------------------------- page assembly
@@ -418,6 +423,9 @@ def build_page(p, pages, by):
         last = secs[-1]
         if all(b['t'] == 'p' for b in last['blocks']) and len(last['blocks']) <= 3 and last['blocks']:
             final_cta = secs.pop()
+    if path == '/' and not p.get('nf'):
+        full = next((i['text'] for i in p['intro'] if i['t'] == 'p'), '')
+        if full: parts.append('<section class="gl-sec gl-bg-a gl-intro gl-overview"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-overview-grid"><span class="gl-overview-tag">Overview</span><div class="gl-intro-body"><p>%s</p></div></div></div></section>' % esc(full))
     if intro_rest and path != '/':
         parts.append('<section class="gl-sec gl-bg-a gl-intro"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-intro-body">%s</div></div></section>' % prose_html(intro_rest))
     faq_ld = []
