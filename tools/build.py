@@ -53,7 +53,7 @@ def depth(path): return len([x for x in dir_of(path).split('/') if x])
 def href(frm, to):
     pre = '../' * depth(frm)
     d = dir_of(to)
-    return pre + (d + '/' if d else '') + 'index.html'
+    return pre + (d + '/' if d else '') or './'
 
 def asset(frm, p): return '../' * depth(frm) + 'assets/' + p
 
@@ -580,7 +580,7 @@ def main():
         open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(build_page(p, pages, by))
     nf = dict(nf=True, num=0, kind='Main', name='Page not found', path='/', keywords='', h1='Page not found', sections=[],
               intro=[dict(t='p', html='The page you are looking for does not exist or has moved. Use the menu above, or go back to the home page or the sitemap.', text='The page you are looking for does not exist or has moved. Use the menu above, or go back to the home page or the sitemap.')])
-    doc = build_page(nf, pages, by).replace('content="index,follow"', 'content="noindex"').replace('<link href="https://www.greylabelforex.net/" rel="canonical"/>', '')
+    doc = build_page(nf, pages, by).replace('content="index,follow"', 'content="noindex"').replace('<link href="https://www.greylabelforex.net/" rel="canonical"/>', '').replace('<head>', '<head><base href="/"/>', 1)
     open(os.path.join(OUT, '404.html'), 'w', encoding='utf-8').write(doc)
     # sitemap.xml + robots.txt
     urls = ''.join('<url><loc>%s%s</loc></url>' % (DOMAIN, p['path']) for p in pages if p['path'] != '/sitemap/')

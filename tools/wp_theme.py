@@ -37,8 +37,9 @@ def fix_url(u, page_dir):
         return u
     base, _, frag = u.partition('#')
     p = posixpath.normpath(posixpath.join(page_dir, base))
-    if p.endswith('index.html'):
-        d = posixpath.dirname(p)
+    last = p.rsplit('/', 1)[-1]
+    if p.endswith('index.html') or (not p.startswith(('assets/', 'downloads/')) and '.' not in last.replace('..', '') or p == '.'):
+        d = posixpath.dirname(p) if p.endswith('index.html') else p
         out = '@@HOME@@/' + ('' if d in ('', '.') else d + '/')
     elif p.startswith('assets/'):
         out = '@@THEME@@/' + p

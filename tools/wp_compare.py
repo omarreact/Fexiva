@@ -15,7 +15,7 @@ def targets(soup, pagepath, wp):
         if wp: h = h.replace(BASE, '')
         else:
             h = posixpath.normpath(posixpath.join(pagepath.strip('/'), h))
-            h = '/' + h.replace('index.html', '').strip('/') + '/' if h != 'index.html' else '/'
+            h = '/' + h.replace('index.html', '').strip('./').strip('/') + '/' if h not in ('index.html', '.') else '/'
             h = re.sub(r'/+', '/', h)
         out.append(h if h.startswith('/') else '/' + h)
     return out
