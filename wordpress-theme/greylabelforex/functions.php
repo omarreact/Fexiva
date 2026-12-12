@@ -5,7 +5,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'GL_THEME_VERSION', '1.0.0' );
+define( 'GL_THEME_VERSION', '1.1.0' );
 require_once __DIR__ . '/inc/setup.php';
 
 /* ---------------------------------------------------------------- block */
@@ -123,6 +123,7 @@ remove_action( 'wp_print_styles', 'print_emoji_styles' );
 
 /* ---------------------------------------------------------------- SEO (per page head data from inc/seo.json) */
 function gl_seo() {
+	if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) ) { return null; } // an SEO plugin is active: let it handle titles and schema
 	static $db = null;
 	if ( null === $db ) {
 		$f  = get_template_directory() . '/inc/seo.json';

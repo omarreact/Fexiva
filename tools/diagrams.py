@@ -81,5 +81,25 @@ def stack(uid, labels=None):
                        cx, y + 6, l, cx + 134, y + 10, 452, y + 10))
     return _wrap(uid, 'Stack of brand, platform, liquidity, CRM and payments layers', ''.join(out))
 
-BUILD = {'hub': hub, 'flow': flow, 'liquidity': liquidity, 'candles': candles, 'stack': stack}
+def sitemap(uid, n_pages=58, n_groups=13):
+    import math
+    nodes = ''; lines = ''
+    for i in range(12):
+        a = math.radians(-90 + i * 30); x = 240 + 190 * math.cos(a); y = 300 + 190 * math.sin(a)
+        x2 = 240 + 118 * math.cos(a); y2 = 300 + 118 * math.sin(a)
+        lx = 240 + 222 * math.cos(a); ly = 300 + 222 * math.sin(a)
+        lines += '<path d="M%.1f %.1f L%.1f %.1f" class="gl-flow" style="animation-delay:%.2fs"/>' % (x2, y2, x, y, i * .15)
+        nodes += ('<g class="gl-node" style="animation-delay:%.2fs"><circle cx="%.1f" cy="%.1f" r="15" fill="url(#%sd)" stroke="#29ffd4" stroke-width="1.5"/>'
+                  '<text x="%.1f" y="%.1f" text-anchor="middle" class="gl-mono">%02d</text></g>') % (i * .3, x, y, uid, x, y + 4, i + 1)
+    ticks = ''.join('<line x1="%d" y1="%d" x2="%d" y2="%d" class="gl-tick"/>' % (30 + k * 42, 18, 30 + k * 42, 26 if k % 2 else 34) for k in range(11))
+    ticks += ''.join('<line x1="18" y1="%d" x2="%d" y2="%d" class="gl-tick"/>' % (60 + k * 46, 26 if k % 2 else 34, 60 + k * 46) for k in range(12))
+    hexp = ' '.join('%.1f,%.1f' % (240 + 62 * math.cos(math.radians(-90 + 60 * k)), 300 + 62 * math.sin(math.radians(-90 + 60 * k))) for k in range(6))
+    body = (ticks + '<circle cx="240" cy="300" r="118" class="gl-ring gl-r1"/><circle cx="240" cy="300" r="190" class="gl-orbit"/>'
+            '<line x1="240" y1="40" x2="240" y2="560" class="gl-cross"/><line x1="20" y1="300" x2="460" y2="300" class="gl-cross"/>' + lines + nodes +
+            '<g class="gl-core"><polygon points="%s" fill="url(#%sg)" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>'
+            '<text x="240" y="298" text-anchor="middle" class="gl-ct" style="font-size:22px">%d</text><text x="240" y="316" text-anchor="middle" class="gl-ct">pages</text></g>'
+            '<text x="30" y="585" class="gl-mono gl-mono-s">site.index / %d sections</text>') % (hexp, uid, n_pages, n_groups)
+    return _wrap(uid, 'Map of the website: home page with 12 section branches', body)
+
+BUILD = {'sitemap': sitemap, 'hub': hub, 'flow': flow, 'liquidity': liquidity, 'candles': candles, 'stack': stack}
 def make(kind, uid): return BUILD[kind](uid)

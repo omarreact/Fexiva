@@ -41,6 +41,16 @@ function init(){
  });
 }
 function ready(){var f=function(){document.documentElement.classList.add('gl-ready')};if(document.readyState==='complete')f();else window.addEventListener('load',function(){setTimeout(f,300)})}
+function smFilter(){
+ var inp=document.querySelector('[data-sm-filter]');if(!inp)return;
+ var cols=document.querySelectorAll('.gl-sm-col'),st=document.querySelector('[data-sm-status]'),em=document.querySelector('[data-sm-empty]'),total=document.querySelectorAll('.gl-sm-list li').length;
+ function run(){
+  var q=inp.value.trim().toLowerCase(),shown=0;
+  cols.forEach(function(c){var any=0;c.querySelectorAll('li').forEach(function(li){var t=li.textContent.toLowerCase(),ok=!q||t.indexOf(q)>-1;li.hidden=!ok;if(ok){any++;shown++}});c.hidden=!any});
+  st.textContent=q?shown+' of '+total+' pages':'';em.hidden=!!shown||!q;
+ }
+ inp.addEventListener('input',run);
+}
 function lazyBg(){
  var els=document.querySelectorAll('[data-bg]');if(!els.length)return;
  function load(e){e.style.backgroundImage='url("'+e.getAttribute('data-bg')+'")';e.setAttribute('data-bg-ready','')}
@@ -48,5 +58,5 @@ function lazyBg(){
  var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){load(x.target);io.unobserve(x.target)}})},{rootMargin:'600px 0px'});
  for(var k=0;k<els.length;k++)io.observe(els[k]);
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){init();lazyBg();ready()});else{init();lazyBg();ready()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){init();lazyBg();ready();smFilter()});else{init();lazyBg();ready();smFilter()}
 })();

@@ -364,19 +364,48 @@ SM_ALIAS = {'back office and admin panel': '/forex-crm/back-office/', 'kyc and c
             'home': '/'}
 
 def sitemap_tree(frm, pages, by, secs):
-    """the writer's own groups and link labels, each linked to its page"""
+    """the writer's own groups and link labels, each linked to its page, as indexed technical cards"""
     nm = lambda t: re.sub(r'[^a-z0-9]+', ' ', t.lower()).strip()
     inv = {nm(q['name']): q['path'] for q in pages}
-    out = []
+    out = []; k = 0
     for sec in secs:
         if not (sec['blocks'] and sec['blocks'][0]['t'] == 'ul'): continue
-        lis = []
+        k += 1; lis = []
         for li in BeautifulSoup(sec['blocks'][0]['html'], 'html.parser').find_all('li'):
             label = ' '.join(li.get_text(' ').split()); path = SM_ALIAS.get(nm(label)) or inv.get(nm(label))
             if not path: raise SystemExit('sitemap label without page: %r' % label)
-            lis.append('<li><a href="%s">%s</a></li>' % (href(frm, path), esc(label)))
-        out.append('<div class="gl-sm-col"><h2 class="heading-style-5 gl-h3">%s</h2><ul class="gl-list">%s</ul></div>' % (esc(sec['h2']), ''.join(lis)))
-    return '<section class="gl-sec gl-bg-a"><div class="w-layout-blockcontainer container-main w-container"><div class="gl-sm-grid">%s</div></div></section>' % ''.join(out)
+            lis.append('<li><a href="%s"><span class="gl-sm-label">%s</span><code>%s</code></a></li>' % (href(frm, path), esc(label), esc(path)))
+        out.append('<div class="gl-sm-col" %s><div class="gl-sm-head"><span class="gl-sm-idx">%02d</span><span class="gl-sm-count">%d pages</span></div>'
+                   '<h2 class="heading-style-5 gl-h3">%s</h2><ul class="gl-list gl-sm-list">%s</ul></div>' % (reveal(k % 4 + 1), k, len(lis), esc(sec['h2']), ''.join(lis)))
+    tools = ('<div class="gl-sm-tools"><label class="gl-sm-search"><span class="gl-sm-prompt" aria-hidden="true">&gt;_</span>'
+             '<input type="search" placeholder="Filter pages, e.g. kyc, mt5, pricing" aria-label="Filter pages" data-sm-filter autocomplete="off"/></label>'
+             '<span class="gl-sm-status" data-sm-status role="status" aria-live="polite"></span></div>')
+    return ('<section class="gl-sec gl-bg-a gl-sm-sec"><div class="w-layout-blockcontainer container-main w-container">%s<div class="gl-sm-grid">%s</div>'
+            '<p class="gl-sm-empty" data-sm-empty hidden>No page matches that filter.</p></div></section>') % (tools, ''.join(out))
+
+def hero_sitemap(p, by, pages):
+    crumbs = breadcrumbs(p, by)
+    bc = ''.join(('<a href="%s">%s</a><span>/</span>' % (href(p['path'], c['path']), esc(c['name']))) for c in crumbs[:-1])
+    lede = next((i['text'] for i in p['intro'] if i['t'] == 'p'), '')
+    groups = sum(1 for s in p['sections'] if s['blocks'] and s['blocks'][0]['t'] == 'ul')
+    dl = ('<div class="gl-dl" data-wp-strip>'
+          '<a class="gl-dl-btn is-primary" href="%s" download><span class="gl-dl-ico" aria-hidden="true">'
+          '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg></span>'
+          '<span class="gl-dl-txt"><b>Download WordPress theme</b><small>.zip &middot; @@SZ_THEME@@ &middot; %d pages included</small></span></a>'
+          '<a class="gl-dl-btn" href="%s" download><span class="gl-dl-ico" aria-hidden="true">'
+          '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg></span>'
+          '<span class="gl-dl-txt"><b>Download HTML website</b><small>.zip &middot; @@SZ_HTML@@ &middot; upload to any host</small></span></a></div>'
+          '<p class="gl-dl-note" data-wp-strip><code>$ unzip</code> the HTML site, or upload the theme in Appearance &rsaquo; Themes &rsaquo; Add New.</p>') % (
+              asset(p['path'], '../downloads/greylabelforexnet-wordpress-theme.zip').replace('assets/../', ''), len(pages),
+              asset(p['path'], '../downloads/greylabelforexnet-html-website.zip').replace('assets/../', ''))
+    return ('<section class="section_utility-hero gl-sm-hero"><div class="hero-glow"></div><div class="gl-sm-gridbg" aria-hidden="true"></div>'
+            '<div class="w-layout-blockcontainer container-main w-container"><div class="gl-hero-grid has-photo"><div class="gl-hero-inner">'
+            '<nav class="gl-crumbs" aria-label="Breadcrumb">%s<span aria-current="page">%s</span></nav>'
+            '<span class="gl-hh-eyebrow gl-sm-eyebrow"><i></i>site.index &middot; v1</span>'
+            '<h1 class="heading-style-1 is-page-hero">%s</h1><p class="text-size-large text-color-white is-hero-text">%s</p>%s'
+            '<ul class="gl-sm-stats"><li><b>%d</b><span>pages</span></li><li><b>%d</b><span>sections</span></li><li><b>2</b><span>download formats</span></li></ul>'
+            '</div><figure class="gl-hero-photo gl-sm-diagram">%s</figure></div></div></section>') % (
+                bc, esc(p['name']), p['h1'], esc(lede), dl, len(pages), groups, diagrams.make('sitemap', 'smh').replace('<svg ', '<svg aria-hidden="true" ', 1))
 
 # ---------------------------------------------------------------- hero
 def first_sentences(t, cap=190):
@@ -439,7 +468,7 @@ def hero_home(p):
 def build_page(p, pages, by):
     path = p['path']
     parts = []
-    parts.append(hero_home(p) if (path == '/' and not p.get('nf')) else hero_page(p, by))
+    parts.append(hero_home(p) if (path == '/' and not p.get('nf')) else (hero_sitemap(p, by, pages) if path == '/sitemap/' else hero_page(p, by)))
     extra = []
     if path in ('/get-quote/', '/contact/'):
         parts.append(form_html('quote' if path == '/get-quote/' else 'contact'))

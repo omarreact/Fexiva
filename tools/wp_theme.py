@@ -105,6 +105,53 @@ def _inline_ok(tag):
 def load(path):
     return BeautifulSoup(open(path, encoding='utf-8').read(), 'lxml')
 
+README = '''=== GreyLabelForexNet ===
+Contributors: greylabelforexnet
+Requires at least: 6.4
+Tested up to: 6.7
+Requires PHP: 7.4
+Stable tag: 1.1.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Dark fintech block theme for a forex technology provider. %d pages, every element an editable block.
+
+== Description ==
+GreyLabelForexNet is a full-site block theme. It ships the complete website: home page, services, platforms, CRM, liquidity, licensing,
+pricing, quote and contact pages, FAQ, legal pages and sitemap. Everything is built from blocks, so headings, cards, buttons, images
+and forms can be edited in the WordPress editor. Page titles, descriptions, canonical URLs and schema are added from the theme
+(and switched off automatically when Yoast SEO, Rank Math or All in One SEO is active).
+
+== Installation ==
+1. Appearance > Themes > Add New > Upload Theme, choose the zip, Install Now, then Activate.
+2. On activation the theme creates the %d pages at the same URLs as the HTML version, sets Home as the front page and
+   switches permalinks to Post name. Pages that already exist are never overwritten.
+3. Open Appearance > Theme Setup to see the status of every page, create missing ones or restore the originals.
+4. With WP-CLI: `wp theme activate greylabelforex` then `wp greylabel setup` (add `--replace` to overwrite existing pages).
+
+== Notes ==
+* The quote and contact forms show a "not connected" notice. Replace the form block with your form plugin.
+* Header and footer live in Appearance > Editor > Patterns > Template parts.
+* Images are WebP stock photos from Pexels (free licence); see IMAGES.md in the HTML site package.
+
+== Changelog ==
+= 1.1.0 =
+* Automatic setup on activation, status dashboard, WP-CLI command, full template set, SEO plugin detection.
+= 1.0.0 =
+* First release.
+'''
+
+def write_extras(n):
+    """readme.txt and screenshot.png (theme preview in Appearance > Themes)"""
+    from PIL import Image
+    open(os.path.join(OUT, 'readme.txt'), 'w', encoding='utf-8').write(README % (n, n))
+    og = Image.open(os.path.join(SITE, 'assets', 'brand', 'og-image.webp')).convert('RGB')
+    w, h = 1200, 900
+    bg = Image.new('RGB', (w, h), (3, 10, 6))
+    og2 = og.resize((w, int(og.height * w / og.width)))
+    bg.paste(og2, (0, (h - og2.height) // 2))
+    bg.save(os.path.join(OUT, 'screenshot.png'), optimize=False)
+
 def main():
     zipit = '--no-zip' not in sys.argv
     pages = json.load(open(os.path.join(ROOT, 'tools', 'pages.json')))
@@ -114,6 +161,9 @@ def main():
         s = os.path.join(SRC, item); d = os.path.join(OUT, item)
         (shutil.copytree if os.path.isdir(s) else shutil.copy)(s, d)
     os.makedirs(os.path.join(OUT, 'parts'), exist_ok=True)
+    # complete block-theme template set: every content type uses the same page frame as the index template
+    for name in ('page', 'single', 'archive', 'search', 'home'):
+        shutil.copy(os.path.join(OUT, 'templates', 'index.html'), os.path.join(OUT, 'templates', name + '.html'))
     shutil.copytree(os.path.join(SITE, 'assets'), os.path.join(OUT, 'assets'))
 
     # header / footer template parts from the home page
@@ -143,6 +193,7 @@ def main():
         f = os.path.join(SITE, d, 'index.html') if d else os.path.join(SITE, 'index.html')
         soup = load(f)
         main_ = soup.find('main')
+        for el in main_.select('[data-wp-strip]'): el.decompose()   # download buttons belong to the static site only
         parts = [x for x in (convert(c, d) for c in main_.children if isinstance(c, Tag)) if x]
         body = '\n\n'.join(parts)
         nblocks += body.count('<!-- wp:greylabel/el')
@@ -156,6 +207,7 @@ def main():
         seo[path] = dict(title=h.title.string, description=g('meta[name=description]', 'content'), keywords=g('meta[name=keywords]', 'content'),
                          robots=g('meta[name=robots]', 'content') or 'index,follow',
                          ld=[json.loads(s.string) for s in h.find_all('script', type='application/ld+json')])
+    write_extras(len(pages))
     json.dump(plist, open(os.path.join(OUT, 'content', 'pages.json'), 'w'), indent=1)
     json.dump(seo, open(os.path.join(OUT, 'inc', 'seo.json'), 'w'), ensure_ascii=False, indent=1)
     print('theme folder:', OUT, '| pages:', len(pages), '| blocks:', nblocks)
