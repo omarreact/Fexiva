@@ -84,13 +84,14 @@ add_filter( 'run_wptexturize', '__return_false' );
 /* ---------------------------------------------------------------- front end */
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
-	add_editor_style( array( 'assets/css/style.css', 'assets/css/content.css' ) );
+	add_editor_style( array( 'assets/css/style.css', 'assets/css/content.css', 'assets/css/tailwind.css' ) );
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
 	$u = get_template_directory_uri();
 	wp_enqueue_style( 'gl-style', $u . '/assets/css/style.css', array(), GL_THEME_VERSION );
 	wp_enqueue_style( 'gl-content', $u . '/assets/css/content.css', array( 'gl-style' ), GL_THEME_VERSION );
+	wp_enqueue_style( 'gl-tailwind', $u . '/assets/css/tailwind.css', array( 'gl-content' ), GL_THEME_VERSION );
 }, 5 );
 
 /* Webflow runtime: the export's hidden-until-animated rules in <head>, and its scripts (jQuery, Webflow chunks,

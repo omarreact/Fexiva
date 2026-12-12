@@ -7,6 +7,7 @@ Inputs : tools/content/content.html   (pandoc export of greylabelforex.net.docx:
          the pristine Fexiva template (assets/, index.html hero)
 Output : site/  - 58 pages at the URLs from the content file (dir/index.html, relative links, works from file://)
 The site is generated, never hand-edited: change the content file or this script and rebuild.
+Styling is Tailwind CSS v4: tailwind.py turns the stylesheets into utility classes on the elements (needs: pip install tinycss2; npm i tailwindcss @tailwindcss/cli).
 """
 import html as H, json, os, re, shutil, sys
 import photomap, diagrams
@@ -593,6 +594,7 @@ def main():
     slim.SITE = OUT
     print('slimming: unused CSS rules, head rules and files')
     slim.css_purge(); slim.head_rules(); slim.counters(); slim.files()
+    import tailwind; tailwind.main(OUT)   # CSS -> Tailwind utility classes (same rendering), before the minifier
     import optimize; optimize.main()
     shutil.copy(os.path.join(ROOT, 'tools', 'vercel.json'), os.path.join(OUT, 'vercel.json'))
     print('built', len(pages), 'pages ->', OUT)
