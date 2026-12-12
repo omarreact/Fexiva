@@ -251,7 +251,7 @@ class Vis:
             kind = self.dias[self.di % len(self.dias)]; self.di += 1
             return '<figure class="gl-vis gl-vis-dia" aria-hidden="false">%s</figure>' % diagrams.make(kind, 'u%d' % self.uid), side
         pid = self.photos[self.pi % len(self.photos)]; self.pi += 1
-        return ('<figure class="gl-vis gl-vis-photo"><img src="%s" srcset="%s 480w, %s 800w" sizes="(max-width:991px) 92vw, 440px" width="800" height="1000" alt="%s" loading="lazy" decoding="async"/>'
+        return ('<figure class="gl-vis gl-vis-photo"><img src="%s" srcset="%s 400w, %s 640w" sizes="(max-width:991px) 92vw, 440px" width="640" height="800" alt="%s" loading="lazy" decoding="async"/>'
                 '<span class="gl-badge"><img src="%s" width="20" height="22" alt="" loading="lazy"/>GreyLabelForexNet</span></figure>') % (
                     ph(self.path, pid, 'side'), ph(self.path, pid, 'side-sm'), ph(self.path, pid, 'side'), esc(photomap.ALT[pid]), asset(self.path, 'brand/logo-mark.svg')), side
     def bg(self):
@@ -321,7 +321,7 @@ def cta(frm, title, text, label='Get a free quote', to='/get-quote/', alt=True, 
 def thumb(frm, q):
     hid = (photomap.PAGES.get(q) or (None, None))[0]
     if not hid: return ''
-    return '<div class="gl-link-thumb"><img src="%s" width="560" height="340" alt="" loading="lazy" decoding="async"/></div>' % ph(frm, hid, 'card')
+    return '<div class="gl-link-thumb"><img src="%s" width="480" height="292" alt="" loading="lazy" decoding="async"/></div>' % ph(frm, hid, 'card')
 
 def link_cards(frm, title, eyebrow, paths, by, desc_of):
     cards = ''.join(

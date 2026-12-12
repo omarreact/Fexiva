@@ -23,7 +23,7 @@ def crop(im, w, h, fy=0.45):
     else: nh = int(iw / r); y = int((ih - nh) * fy); box = (0, y, iw, y + nh)
     return im.crop(box).resize((w, h), Image.LANCZOS)
 
-SIZES = {'hero': (1000, 750, 78), 'hero-sm': (768, 576, 76), 'side-sm': (480, 600, 74), 'side': (800, 1000, 74), 'card': (560, 340, 72), 'bg': (1600, 560, 56)}
+SIZES = {'hero': (1000, 750, 64), 'hero-sm': (768, 576, 60), 'side-sm': (400, 500, 58), 'side': (640, 800, 60), 'card': (480, 292, 58), 'bg': (1440, 504, 44)}
 
 def main():
     os.makedirs(OUT, exist_ok=True)
