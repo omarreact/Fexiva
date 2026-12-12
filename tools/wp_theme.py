@@ -47,7 +47,18 @@ def fix_url(u, page_dir):
         return u
     return out + ('#' + frag if frag else '')
 
+def fix_srcset(v, page_dir):
+    out = []
+    for part in v.split(','):
+        bits = part.strip().split()
+        if bits:
+            bits[0] = fix_url(bits[0], page_dir)
+            out.append(' '.join(bits))
+    return ', '.join(out)
+
 def fix_html(s, page_dir):
+    s = re.sub(r'(\b(?:srcset|imagesrcset)=")([^"]*)(")', lambda m: m.group(1) + fix_srcset(m.group(2), page_dir) + m.group(3), s)
+    s = re.sub(r'(\bdata-bg=")([^"]*)(")', lambda m: m.group(1) + fix_url(m.group(2), page_dir) + m.group(3), s)
     return re.sub(r'(\b(?:href|src)=")([^"]*)(")', lambda m: m.group(1) + fix_url(m.group(2), page_dir) + m.group(3), s)
 
 def attrs_of(el, page_dir):
@@ -55,7 +66,8 @@ def attrs_of(el, page_dir):
     for k, v in el.attrs.items():
         if k == 'class': continue
         if isinstance(v, list): v = ' '.join(v)
-        if k in ('href', 'src', 'action'): v = fix_url(v, page_dir)
+        if k in ('href', 'src', 'action', 'data-bg'): v = fix_url(v, page_dir)
+        elif k in ('srcset', 'imagesrcset'): v = fix_srcset(v, page_dir)
         a[k] = v
     return a
 
