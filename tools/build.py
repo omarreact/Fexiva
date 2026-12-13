@@ -126,8 +126,8 @@ def head(page, pages_by_path, extra_ld=''):
          '<meta content="width=device-width, initial-scale=1" name="viewport"/>',
          preloads(p['path']),
          '<link href="%s" rel="stylesheet" type="text/css"/><link href="%s" rel="stylesheet" type="text/css"/>' % (css, css2),
-         '<link href="%s" rel="icon" sizes="any"/><link href="%s" rel="icon" type="image/png" sizes="32x32"/><link href="%s" rel="icon" type="image/webp" sizes="192x192"/><link href="%s" rel="apple-touch-icon" sizes="180x180"/>' % (
-             asset(p['path'], 'brand/favicon.ico'), asset(p['path'], 'brand/favicon-32.png'), asset(p['path'], 'brand/icon-192.webp'), asset(p['path'], 'brand/apple-touch-icon.png')),
+         '<link href="%s" rel="icon" sizes="any"/><link href="%s" rel="icon" type="image/webp" sizes="192x192"/><link href="%s" rel="apple-touch-icon" sizes="192x192"/>' % (
+             asset(p['path'], 'brand/favicon.ico'), asset(p['path'], 'brand/icon-192.webp'), asset(p['path'], 'brand/icon-192.webp')),
          '<meta content="#030a06" name="theme-color"/><meta content="%s/assets/brand/og-image.webp" property="og:image"/><meta content="%s/assets/brand/og-image.webp" name="twitter:image"/>' % (DOMAIN, DOMAIN),
          WF_STYLE, prefix(WF_HEAD_TAIL, p['path'])]
     for l in ld + extra_ld_list(extra_ld):

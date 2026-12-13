@@ -151,7 +151,7 @@ add_action( 'wp_head', function () {
 	echo '<meta property="og:title" content="' . esc_attr( $s['title'] ) . '"/><meta property="og:description" content="' . esc_attr( $s['description'] ) . '"/>';
 	echo '<meta property="og:type" content="website"/><meta property="og:url" content="' . esc_url( $url ) . '"/><meta property="og:site_name" content="' . esc_attr( get_bloginfo( 'name' ) ) . '"/>';
 	$b = get_template_directory_uri() . '/assets/brand/';
-	echo '<link rel="icon" href="' . esc_url( $b . 'favicon.ico' ) . '" sizes="any"/><link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( $b . 'favicon-32.png' ) . '"/><link rel="icon" type="image/webp" sizes="192x192" href="' . esc_url( $b . 'icon-192.webp' ) . '"/><link rel="apple-touch-icon" sizes="180x180" href="' . esc_url( $b . 'apple-touch-icon.png' ) . '"/><meta name="theme-color" content="#030a06"/>' . "\n";
+	echo '<link rel="icon" href="' . esc_url( $b . 'favicon.ico' ) . '" sizes="any"/><link rel="icon" type="image/webp" sizes="192x192" href="' . esc_url( $b . 'icon-192.webp' ) . '"/><link rel="apple-touch-icon" sizes="192x192" href="' . esc_url( $b . 'icon-192.webp' ) . '"/><meta name="theme-color" content="#030a06"/>' . "\n";
 	echo '<meta property="og:image" content="' . esc_url( $b . 'og-image.webp' ) . '"/><meta name="twitter:image" content="' . esc_url( $b . 'og-image.webp' ) . '"/>' . "\n";
 	echo '<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="' . esc_attr( $s['title'] ) . '"/><meta name="twitter:description" content="' . esc_attr( $s['description'] ) . '"/>' . "\n";
 	foreach ( (array) $s['ld'] as $ld ) {

@@ -6,7 +6,7 @@ Logo files (`tools/assets/brand/`, copied to `assets/brand/` in the site and the
 - `logo.webp` horizontal logo without tagline (header)
 - `logo-full.webp` horizontal logo with the "Institutional Trading Solutions" tagline (footer)
 - `logo-mark.webp` the globe and candlestick mark alone
-- `favicon.ico`, `favicon-32.png`, `icon-192.webp`, `icon-512.webp`, `apple-touch-icon.png` tab, app and search icons (mark on a rounded dark square)
+- `favicon.ico`, `icon-192.webp`, `icon-512.webp` tab, app and search icons (mark on a rounded dark square)
 - `og-image.webp` 1200x630 share image
 
 Colours: mint `#3df2b8` to `#0fd391`, deep green `#0a9a73`, silver `#ffffff` to `#8d9aa2`, page `#030a06`.
