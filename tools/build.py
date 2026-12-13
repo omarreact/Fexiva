@@ -10,6 +10,8 @@ The site is generated, never hand-edited: change the content file or this script
 Styling is Tailwind CSS v4: tailwind.py turns the stylesheets into utility classes on the elements (needs: pip install tinycss2; npm i tailwindcss @tailwindcss/cli).
 """
 import html as H, json, os, re, shutil, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sections_home as HX
 import photomap, diagrams
 from bs4 import BeautifulSoup
 from content_model import load
@@ -56,7 +58,7 @@ def href(frm, to):
     d = dir_of(to)
     return pre + (d + '/' if d else '') or './'
 
-ASSET_V = '20261214'   # bump when content.css or content.js change: the host caches them for a day
+ASSET_V = '20261214b'   # bump when content.css or content.js change: the host caches them for a day
 def asset(frm, p): return '../' * depth(frm) + 'assets/' + p + ('?v=' + ASSET_V if p in ('css/content.css', 'js/content.js') else '')
 
 def icon(i):
@@ -223,8 +225,8 @@ def classify(sec):
 
 def section_head(h2, n, center=False):
     if not h2: return ''
-    return ('<div class="section-header%s"><div class="section-eyebrow" %s><div class="section-eyebrow-dot"></div><div class="section-eyebrow-text">%02d</div></div>'
-            '<h2 class="heading-style-2" section-title="">%s</h2></div>') % (' is-center' if center else '', reveal(0), n, h2)
+    return ('<div class="section-header%s"><div class="section-eyebrow" %s><div class="section-eyebrow-dot"></div><div class="section-eyebrow-text">%s</div></div>'
+            '<h2 class="heading-style-2" section-title="">%s</h2></div>') % (' is-center' if center else '', reveal(0), HX.svg(HX.pick(re.sub(r'<[^>]+>', '', h2), n + 3)), h2)
 
 
 MARQUEE = ['MT4', 'MT5', 'Admin license', 'Fx CRM', 'TradeRoom', 'IB portal', 'KYC', 'Payments', 'Liquidity bridge', 'A-book and B-book', 'Prime of prime', 'Company licence', 'Brand identity', 'Website design']
@@ -269,7 +271,30 @@ def chips(path):
     cs = photomap.prefix_get(photomap.CHIPS, path, [])
     return ''.join('<span class="gl-hchip c%d">%s</span>' % (i + 1, esc(c)) for i, c in enumerate(cs[:3]))
 
+def home_section(sec, bg, vis, bgpid, frm):
+    """the home page gives every section its own layout (see sections_home.py); None means use the normal layout"""
+    h2 = sec['h2']
+    photo = (re.findall(r'src="([^"]+)"', vis or '') or [None])[0]
+    bgsrc = ph(frm, bgpid, 'bg') if bgpid else None
+    h3s = [b for b in sec['blocks'] if b['t'] == 'h3']
+    items = [(b['text'], ' '.join(x['html'] for x in b['body'])) for b in h3s]
+    paras = [b['html'] for b in sec['blocks'] if b['t'] == 'p' and 'html' in b]
+    by_title = {
+        'What You Get on Day One': lambda: HX.bento(h2, items, photo, bg),
+        'Choose the Level of Control You Need': lambda: HX.ladder(h2, items, ' '.join(paras), bg),
+        'How You Launch Forex Brokerage in 2 Days': lambda: HX.banner(h2, paras, bgsrc, bg),
+        'A Forex Technology Provider That Thinks Like a Broker': lambda: HX.rows(h2, paras, items, photo, bg),
+        'Who Already Works With Us': lambda: HX.chips(h2, paras, bgsrc, bg),
+        'A Realistic First Month': lambda: HX.timeline(h2, paras, ['Week 1', 'Week 2', 'Weeks 3 and 4', 'End of month'], bg),
+        'Built to Be Left Alone': lambda: HX.panels(h2, paras, ['We handle', 'You handle'], bg),
+    }
+    fn = by_title.get(h2)
+    return fn() if fn else None
+
 def render_section(sec, idx, bg, vis=None, vside='l', bgpid=None, frm='/'):
+    if frm == '/':
+        special = home_section(sec, bg, vis, bgpid, frm)
+        if special: return special
     kind = classify(sec)
     h3s = [b for b in sec['blocks'] if b['t'] == 'h3']
     lead = [b for b in sec['blocks'] if b['t'] != 'h3' and sec['blocks'].index(b) < (sec['blocks'].index(h3s[0]) if h3s else 0)]
