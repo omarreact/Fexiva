@@ -5,7 +5,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'GL_THEME_VERSION', '1.1.0' );
+define( 'GL_THEME_VERSION', '1.1.1' );
 require_once __DIR__ . '/inc/setup.php';
 
 /* ---------------------------------------------------------------- block */

@@ -56,7 +56,8 @@ def href(frm, to):
     d = dir_of(to)
     return pre + (d + '/' if d else '') or './'
 
-def asset(frm, p): return '../' * depth(frm) + 'assets/' + p
+ASSET_V = '20261214'   # bump when content.css or content.js change: the host caches them for a day
+def asset(frm, p): return '../' * depth(frm) + 'assets/' + p + ('?v=' + ASSET_V if p in ('css/content.css', 'js/content.js') else '')
 
 def icon(i):
     return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" '
