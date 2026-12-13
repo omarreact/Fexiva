@@ -328,3 +328,5 @@ html:not(.gl-ready) .gl-hh-orb,html:not(.gl-ready) .gl-hh-photo img,html:not(.gl
 .gl-sm-list a{flex-direction:column;align-items:flex-start;gap:.05rem}
 .gl-sm-list code{max-width:100%}
 .gl-sm-hero{padding-bottom:1.5rem}.gl-sm-sec{padding-top:1.5rem}
+
+img.gl-brand-logo{height:2.4rem;width:auto}@media (max-width:1199px){img.gl-brand-logo{height:2.1rem}}@media (max-width:479px){img.gl-brand-logo{height:1.8rem}}.gl-footer-logo{display:inline-block;max-width:100%;line-height:0}.gl-footer-logo img{display:block;width:min(100%,28rem);height:auto}

@@ -126,8 +126,8 @@ def head(page, pages_by_path, extra_ld=''):
          '<meta content="width=device-width, initial-scale=1" name="viewport"/>',
          preloads(p['path']),
          '<link href="%s" rel="stylesheet" type="text/css"/><link href="%s" rel="stylesheet" type="text/css"/>' % (css, css2),
-         '<link href="%s" rel="icon" type="image/svg+xml"/><link href="%s" rel="icon" type="image/webp" sizes="192x192"/><link href="%s" rel="icon" type="image/webp" sizes="512x512"/>' % (
-             asset(p['path'], 'brand/favicon.svg'), asset(p['path'], 'brand/icon-192.webp'), asset(p['path'], 'brand/icon-512.webp')),
+         '<link href="%s" rel="icon" sizes="any"/><link href="%s" rel="icon" type="image/png" sizes="32x32"/><link href="%s" rel="icon" type="image/webp" sizes="192x192"/><link href="%s" rel="apple-touch-icon" sizes="180x180"/>' % (
+             asset(p['path'], 'brand/favicon.ico'), asset(p['path'], 'brand/favicon-32.png'), asset(p['path'], 'brand/icon-192.webp'), asset(p['path'], 'brand/apple-touch-icon.png')),
          '<meta content="#030a06" name="theme-color"/><meta content="%s/assets/brand/og-image.webp" property="og:image"/><meta content="%s/assets/brand/og-image.webp" name="twitter:image"/>' % (DOMAIN, DOMAIN),
          WF_STYLE, prefix(WF_HEAD_TAIL, p['path'])]
     for l in ld + extra_ld_list(extra_ld):
@@ -149,7 +149,7 @@ def breadcrumbs(p, by):
 
 def brand_block(frm):
     return ('<a class="brand-logo-block w-nav-brand gl-brand" href="%s" aria-label="%s home">'
-            '<img class="gl-brand-logo" src="%s" width="176" height="32" alt="%s"/></a>' % (href(frm, '/'), esc(BRAND), asset(frm, 'brand/logo.svg'), esc(BRAND)))
+            '<img class="gl-brand-logo" src="%s" width="274" height="38" alt="%s"/></a>' % (href(frm, '/'), esc(BRAND), asset(frm, 'brand/logo.webp'), esc(BRAND)))
 
 def header(frm, by):
     items = []
@@ -188,9 +188,9 @@ def footer(frm, by):
             '</div></div></div>'
             '<div class="footer-bottom"><div class="gl-risk">Trading leveraged products such as forex and CFDs carries a high level of risk and may not be suitable for every investor. '
             'GreyLabelForexNet provides technology and services to brokers and does not itself offer trading accounts to the public. See the <a class="footer-inline-link" href="%s">Risk Disclosure</a>.</div>'
-            '<div class="footer-brand-block"><div class="gl-wordmark" aria-hidden="true">GreyLabelForexNet</div><div class="footer-copyright-bar"><div class="footer-copyright-text">© 2026 %s. All rights reserved.</div>'
+            '<div class="footer-brand-block"><a class="gl-footer-logo" href="%s" aria-label="GreyLabelForexNet home"><img src="%s" width="450" height="71" alt="GreyLabelForexNet" loading="lazy" decoding="async"/></a><div class="footer-copyright-bar"><div class="footer-copyright-text">© 2026 %s. All rights reserved.</div>'
             '<div class="footer-copyright-text"><a class="footer-inline-link" href="%s">Privacy</a> · <a class="footer-inline-link" href="%s">Terms</a> · <a class="footer-inline-link" href="%s">Sitemap</a></div></div></div></div>'
-            '</div></div></footer>') % (href(frm, '/risk-disclosure/'), esc(BRAND), href(frm, '/privacy-policy/'), href(frm, '/terms-and-conditions/'), href(frm, '/sitemap/'))
+            '</div></div></footer>') % (href(frm, '/risk-disclosure/'), href(frm, '/'), asset(frm, 'brand/logo-full.webp'), esc(BRAND), href(frm, '/privacy-policy/'), href(frm, '/terms-and-conditions/'), href(frm, '/sitemap/'))
 
 # ---------------------------------------------------------------- content renderers
 def reveal(n): return 'reveal-anim-%d=""' % (1 + n % 5)
@@ -254,7 +254,7 @@ class Vis:
         pid = self.photos[self.pi % len(self.photos)]; self.pi += 1
         return ('<figure class="gl-vis gl-vis-photo"><img src="%s" srcset="%s 400w, %s 640w" sizes="(max-width:991px) 92vw, 440px" width="640" height="800" alt="%s" loading="lazy" decoding="async"/>'
                 '<span class="gl-badge"><img src="%s" width="20" height="22" alt="" loading="lazy"/>GreyLabelForexNet</span></figure>') % (
-                    ph(self.path, pid, 'side'), ph(self.path, pid, 'side-sm'), ph(self.path, pid, 'side'), esc(photomap.ALT[pid]), asset(self.path, 'brand/logo-mark.svg')), side
+                    ph(self.path, pid, 'side'), ph(self.path, pid, 'side-sm'), ph(self.path, pid, 'side'), esc(photomap.ALT[pid]), asset(self.path, 'brand/logo-mark.webp')), side
     def bg(self):
         if not self.photos: return None
         pid = self.photos[(self.pi + 1) % len(self.photos)]; self.pi += 1
