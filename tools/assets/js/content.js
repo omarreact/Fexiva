@@ -58,9 +58,5 @@ function lazyBg(){
  var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){load(x.target);io.unobserve(x.target)}})},{rootMargin:'600px 0px'});
  for(var k=0;k<els.length;k++)io.observe(els[k]);
 }
-function svcIndex(){var rows=document.querySelectorAll('.gl-svc-row');if(!rows.length)return;var imgs=document.querySelectorAll('.gl-svc-img');
- function on(i){for(var k=0;k<rows.length;k++){rows[k].classList.toggle('is-active',k===i)}for(var m=0;m<imgs.length;m++){imgs[m].classList.toggle('is-active',m===i)}}
- for(var i=0;i<rows.length;i++){(function(n){rows[n].addEventListener('mouseenter',function(){on(n)});rows[n].addEventListener('focus',function(){on(n)})})(i)}
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){init();lazyBg();ready();smFilter();svcIndex()});else{init();lazyBg();ready();smFilter();svcIndex()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){init();lazyBg();ready();smFilter()});else{init();lazyBg();ready();smFilter()}
 })();

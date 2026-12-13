@@ -334,21 +334,21 @@ def link_cards(frm, title, eyebrow, paths, by, desc_of):
             '<h2 class="heading-style-2" section-title="">%s</h2></div><div class="feature-card-grid gl-card-grid">%s</div></div></section>') % (eyebrow, title, cards)
 
 def services_index(frm, title, eyebrow, paths, by, desc_of):
-    """home page services: an index of rows beside one photo that follows the row in focus"""
+    """home page services: photo cards, the first one wide"""
     first = next((photomap.PAGES.get(q)[0] for q in paths if photomap.PAGES.get(q) and photomap.PAGES.get(q)[0]), None)
-    rows, views = [], []
+    arrow = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>')
+    cards = []
     for i, q in enumerate(paths):
         hid = (photomap.PAGES.get(q) or (None, None))[0] or first
-        on = ' is-active' if i == 0 else ''
-        rows.append('<li><a class="gl-svc-row%s" href="%s" data-svc="%d"><span class="gl-svc-ic">%s</span><span class="gl-svc-txt"><strong>%s</strong>'
-                    '<span>%s</span></span><span class="gl-svc-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a></li>'
-                    % (on, href(frm, q), i, icon(i + 2), esc(by[q]['name']), esc(desc_of(by[q]))))
-        views.append('<img class="gl-svc-img%s" data-svc-img="%d" src="%s" width="480" height="292" alt="" %s decoding="async"/>'
-                     % (on, i, ph(frm, hid, 'side'), '' if i == 0 else 'loading="lazy"'))
+        wide = i == 0
+        cards.append('<li%s><a class="gl-svc-card" href="%s"><img class="gl-svc-photo" src="%s" width="%d" height="%d" alt="" %sdecoding="async"/>'
+                     '<span class="gl-svc-top"><span class="gl-svc-ic">%s</span><span class="gl-svc-go" aria-hidden="true">%s</span></span>'
+                     '<span class="gl-svc-txt"><strong>%s</strong><span>%s</span></span></a></li>'
+                     % (' class="is-feature"' if wide else '', href(frm, q), ph(frm, hid, 'bg' if wide else 'side'), 1440 if wide else 640, 504 if wide else 800,
+                        '' if wide else 'loading="lazy" ', icon(i + 2), arrow, esc(by[q]['name']), esc(desc_of(by[q]))))
     return ('<section class="gl-sec gl-bg-b gl-related gl-svc"><div class="w-layout-blockcontainer container-main w-container">'
             '<div class="gl-svc-head"><div class="section-eyebrow" reveal-anim-1=""><div class="section-eyebrow-dot"></div><div class="section-eyebrow-text">%s</div></div>'
-            '<h2 class="heading-style-2" section-title="">%s</h2></div>'
-            '<div class="gl-svc-wrap"><ul class="gl-svc-list">%s</ul><div class="gl-svc-view" aria-hidden="true">%s</div></div></div></section>') % (eyebrow, title, ''.join(rows), ''.join(views))
+            '<h2 class="heading-style-2" section-title="">%s</h2></div><ul class="gl-svc-grid">%s</ul></div></section>') % (eyebrow, title, ''.join(cards))
 
 def short_desc(p):
     for it in p['intro']:
