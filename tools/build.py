@@ -333,6 +333,23 @@ def link_cards(frm, title, eyebrow, paths, by, desc_of):
             '<div class="section-eyebrow" reveal-anim-1=""><div class="section-eyebrow-dot"></div><div class="section-eyebrow-text">%s</div></div>'
             '<h2 class="heading-style-2" section-title="">%s</h2></div><div class="feature-card-grid gl-card-grid">%s</div></div></section>') % (eyebrow, title, cards)
 
+def services_index(frm, title, eyebrow, paths, by, desc_of):
+    """home page services: an index of rows beside one photo that follows the row in focus"""
+    first = next((photomap.PAGES.get(q)[0] for q in paths if photomap.PAGES.get(q) and photomap.PAGES.get(q)[0]), None)
+    rows, views = [], []
+    for i, q in enumerate(paths):
+        hid = (photomap.PAGES.get(q) or (None, None))[0] or first
+        on = ' is-active' if i == 0 else ''
+        rows.append('<li><a class="gl-svc-row%s" href="%s" data-svc="%d"><span class="gl-svc-ic">%s</span><span class="gl-svc-txt"><strong>%s</strong>'
+                    '<span>%s</span></span><span class="gl-svc-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a></li>'
+                    % (on, href(frm, q), i, icon(i + 2), esc(by[q]['name']), esc(desc_of(by[q]))))
+        views.append('<img class="gl-svc-img%s" data-svc-img="%d" src="%s" width="480" height="292" alt="" %s decoding="async"/>'
+                     % (on, i, ph(frm, hid, 'side'), '' if i == 0 else 'loading="lazy"'))
+    return ('<section class="gl-sec gl-bg-b gl-related gl-svc"><div class="w-layout-blockcontainer container-main w-container">'
+            '<div class="gl-svc-head"><div class="section-eyebrow" reveal-anim-1=""><div class="section-eyebrow-dot"></div><div class="section-eyebrow-text">%s</div></div>'
+            '<h2 class="heading-style-2" section-title="">%s</h2></div>'
+            '<div class="gl-svc-wrap"><ul class="gl-svc-list">%s</ul><div class="gl-svc-view" aria-hidden="true">%s</div></div></div></section>') % (eyebrow, title, ''.join(rows), ''.join(views))
+
 def short_desc(p):
     for it in p['intro']:
         if it['t'] == 'p':
@@ -518,7 +535,7 @@ def build_page(p, pages, by):
     # related pages
     if path == '/':
         mains = [q['path'] for q in pages if q['kind'] == 'Main' and q['path'] not in ('/', '/blog/', '/faq/', '/contact/', '/get-quote/', '/pricing/', '/sitemap/', '/privacy-policy/', '/terms-and-conditions/', '/risk-disclosure/')]
-        parts.append(link_cards(path, 'Explore every part of your brokerage', 'Services', mains, by, short_desc))
+        parts.append(services_index(path, 'Explore every part of your brokerage', 'Services', mains, by, short_desc))
     elif p['kind'] == 'Main':
         kids = [q['path'] for q in pages if q['kind'] == 'Sub' and q['path'].startswith(path) and q['path'] != path]
         if kids: parts.append(link_cards(path, 'More in %s' % esc(p['name']), 'Explore', kids, by, short_desc))
