@@ -1,0 +1,16 @@
+/*
+Theme Name: GreyLabelForexNet
+Theme URI: https://www.greylabelforex.net/
+Author: GreyLabelForexNet
+Description: Block theme for greylabelforex.net that looks exactly like the greylabelforex.net HTML site: it uses the same stylesheets (style.css, content.css, tailwind.css), fonts, images and scripts (Webflow, GSAP, Lenis, content.js) and the same HTML markup, and adds no CSS of its own. Every element of the pages, the header and the footer is its own block that you can select and edit in WordPress. Includes a one-click importer for all 58 pages.
+Version: 2.0.0
+Requires at least: 6.6
+Tested up to: 7.1
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: greylabelforex
+Tags: full-site-editing, block-patterns, one-column, custom-colors
+*/
+
+/* This theme intentionally has no CSS: the design comes from the HTML site's own classes and stylesheets. */

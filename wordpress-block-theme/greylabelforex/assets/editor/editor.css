@@ -1,0 +1,2 @@
+/* Block editor only (never loaded on the site). The site's pages sit inside .page-wrapper; the editor has none. */
+.editor-styles-wrapper .main-wrapper { display: block; }
